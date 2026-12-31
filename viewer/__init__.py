@@ -6,6 +6,7 @@ from pathlib import Path
 
 import params as P
 from parts import pan_tilt as pt
+from parts.mocks import PT
 import assembly
 
 
@@ -13,7 +14,21 @@ def _b64(kind, values):
     return base64.b64encode(array(kind, values).tobytes()).decode()
 
 
-def write(items, path: Path, tolerance=0.08):
+MESH = Path(__file__).parent.parent / "vendor" / "chassis.npz"
+
+
+def _real_chassis():
+    import numpy as np
+    z, out, s = np.load(MESH), [], 1 if P.SPROCKETS_FRONT else -1
+    for key, name, color in (("body", "Chassis", "#9aa3ad"), ("tracks", "Tracks", "#4b5563")):
+        v = z[key + "_v"] * np.array([s, s, 1], np.float32) + np.array([-P.PLATE_X, 0, -PT], np.float32)
+        out.append({"name": name, "group": "fixed", "part": "", "color": color, "explode": (0, 0, 0), "size": [0, 0, 0],
+                    "cm3": 0, "v": base64.b64encode(v.astype("<f4").tobytes()).decode(),
+                    "i": base64.b64encode(z[key + "_t"].astype("<u4").tobytes()).decode()})
+    return out
+
+
+def write(items, path: Path, tolerance=0.08, real_chassis=False):
     data = []
     for it in items:
         verts, tris = it.shape.tessellate(tolerance, 0.25)
@@ -25,6 +40,8 @@ def write(items, path: Path, tolerance=0.08):
             "v": _b64("f", [c for v in verts for c in (v.X, v.Y, v.Z)]),
             "i": _b64("I", [k for t in tris for k in t]),
         })
+    if real_chassis and MESH.exists():      # the maker's own CAD in place of the stand-ins
+        data = [d for d in data if d["name"] not in ("Chassis", "Tracks")] + _real_chassis()
     tilt = assembly.TILT.position
     scene = {"items": data, "pan": [*P.PAN_AT, 0], "tilt": [tilt.X, tilt.Y, tilt.Z],
              "tiltRange": [P.TILT_MIN, P.TILT_MAX], "panRange": [-90, 90],

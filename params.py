@@ -28,13 +28,12 @@ M25_NUT_AF, M25_NUT_H = 5.0 + 0.2, 2.2
 M2 = 2.0 + FIT_CLEAR
 M2_PILOT = 1.6        # M2 thread-forming screw into PETG
 
-# ---------------------------------------------------------------- chassis (Hiwonder tank)
-CHASSIS_L, CHASSIS_W = 270.0, 194.0  # listed frame size; taken here as the overall track width
-CHASSIS_TOP_Z = 95.0  # MEASURE floor to top of the top plate, at ride height
-CHASSIS_BODY_W = 104.0  # MEASURE width of the body between the tracks
-TRACK_W = 42.0        # MEASURE width of one track
-TRACK_TOP_BELOW = 8.0  # MEASURE top run of the track, below the top plate
-CHASSIS_HOLES = [(90, 30), (90, -30), (-90, 30), (-90, -30)]  # MEASURE expansion holes used, plate frame
+# ---------------------------------------------------------------- chassis (geometry is in chassis.py)
+SPROCKETS_FRONT = True  # MEASURE which end leads: True = drive sprockets and motors at the front
+CHASSIS_L, CHASSIS_W = 270.0, 193.5  # top plate length, width across the tracks (from the maker's STEP)
+CHASSIS_TOP_Z = 119.4  # floor to top plate as drawn; expect a little less once loaded
+# M3 screws to the top plate, plate frame. All four land in the plate's long slots, clear of the grid.
+CHASSIS_HOLES = [(50, 57.4), (50, -65.4), (-72, 65.4), (-72, -65.4)]
 
 # ---------------------------------------------------------------- 1 interface plate
 PITCH = 20.0
@@ -42,12 +41,13 @@ GRID_NX, GRID_NY = 11, 7
 PLATE_L, PLATE_W = 212.0, 150.0
 PLATE_T = 4.0         # web between bosses
 PLATE_H = 8.0         # boss top above the plate's underside
-PLATE_X = 15.0        # plate centre ahead of the chassis centre
+PLATE_X = 15.0        # plate centre ahead of the top plate centre
+HEAD_RELIEF = 13.0    # holes over the pillar screws standing on the top plate
 GROMMETS = True       # soft-mount the whole deck (STM32 and rear camera stay rigid to each other)
 GROMMET_GAP = 2.0     # plate to chassis with grommets
 GROMMET_HOLE = 6.4    # MEASURE groove diameter of the grommets used
 PASS_L, PASS_W = 28.0, 14.0
-PASS = [(-80, 50, 90), (-80, -50, 90), (60, -55, 0)]  # x, y, angle of the cable pass-throughs
+PASS = [(36, 8, 90), (36, -44, 90)]  # x, y, angle; both sit over the wide slot in the top plate
 TETHER_AT = [(-100, 50), (-100, -50)]  # eyelet centres; their bosses take through bolts and nuts
 
 # ---------------------------------------------------------------- 2 Pi 5

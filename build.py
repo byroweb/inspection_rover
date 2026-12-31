@@ -44,6 +44,8 @@ def main():
         kids.append(c)
     export_step(Compound(label="rover_assembly", children=kids), str(OUT / "assembly.step"))
     print("viewer:", viewer.write(items, OUT / "viewer.html"))
+    if viewer.MESH.exists():
+        print("viewer with the maker's chassis:", viewer.write(items, viewer.MESH.parent / "viewer.html", real_chassis=True))
 
 
 if __name__ == "__main__":

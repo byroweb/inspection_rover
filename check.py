@@ -5,6 +5,7 @@ from math import atan2, degrees
 
 import params as P
 import assembly
+import chassis
 from parts import interface_plate, mocks, mounts, pan_tilt as pt
 
 fails = []
@@ -26,6 +27,20 @@ for name, shape in parts.items():
 
 n_ins = len(interface_plate.bosses())
 report(True, f"interface plate has {n_ins} bosses left of {P.GRID_NX * P.GRID_NY}")
+
+
+def inside(x, y, grow):
+    """Is a circle of radius `grow` round (x, y) inside one opening of the top plate?"""
+    return any(max(abs(x - a) - max(l - w, 0) / 2, 0) ** 2 + max(abs(y - b) - max(w - l, 0) / 2, 0) ** 2
+               <= (min(l, w) / 2 - grow) ** 2 for a, b, l, w in chassis.openings() if min(l, w) / 2 >= grow)
+
+
+for x, y in P.CHASSIS_HOLES:
+    report(inside(x, y, 1.5), f"plate screw at ({x}, {y}) meets an M3 opening in the top plate")
+for x, y, a in P.PASS:
+    clear = sum(inside(x + i, y + j, 0) for i in range(-14, 15) for j in range(-14, 15)
+                if (abs(i) <= 7 if a else abs(j) <= 7))
+    report(clear > 60, f"cable opening at ({x}, {y}): about {clear} mm2 open right through the top plate")
 
 items = assembly.items(parts)
 MESH = {frozenset(("Pan shaft", "Pan servo gear"))}   # gears are checked on their own below

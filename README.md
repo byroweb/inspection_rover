@@ -4,8 +4,8 @@ Parametric bolt-on parts for a tracked crawlspace inspection robot on the Hiwond
 suspension chassis. The parts are Python code ([build123d](https://build123d.readthedocs.io)), and
 every dimension lives in `params.py`.
 
-> Many hardware dimensions are still placeholders. Print nothing that touches the chassis, STM32
-> board or servos until the matching values in [Still to measure](#still-to-measure) are confirmed.
+> Many hardware dimensions are still placeholders. Print nothing that touches the STM32 board,
+> servos or cameras until the matching values in [Still to measure](#still-to-measure) are confirmed.
 
 ## Build
 
@@ -25,15 +25,25 @@ make measure    # list the values still to measure
 | File | What it holds |
 | --- | --- |
 | `params.py` | hardware dimensions, fits, layout |
+| `chassis.py` | chassis dimensions and top-plate openings, from the maker's STEP file |
 | `parts/` | one function per part, plus `mocks.py` with hardware stand-ins |
 | `assembly.py` | where each part goes, print orientation, quantities |
 | `build.py`, `check.py`, `viewer/` | export, checks, 3D viewer |
+
+### The real chassis in the viewer
+
+The maker's STEP file is not in this repository. If you have it, this swaps the plain chassis for
+the real one in a second viewer, `vendor/viewer.html` (ignored by git):
+
+```bash
+python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
+```
 
 ## Parts so far
 
 | Part | Print | On the bed | cm³ each |
 | --- | --- | --- | --- |
-| `interface_plate` | 1 | underside on the bed | 144.9 |
+| `interface_plate` | 1 | underside on the bed | 144.5 |
 | `pi5_tray` | 1 | floor on the bed | 18.7 |
 | `stm32_tray` | 1 | floor on the bed | 19.0 |
 | `pan_base` | 1 | deck on the bed (upside down) | 42.5 |
@@ -87,11 +97,7 @@ Centre both servos electrically before fitting the horns.
 | `params.py` | Placeholder | What it is |
 | --- | --- | --- |
 | `BED` | (220, 220) | printer bed; the interface plate is the part that needs it |
-| `CHASSIS_TOP_Z` | 95.0 | floor to top of the top plate, at ride height |
-| `CHASSIS_BODY_W` | 104.0 | width of the body between the tracks |
-| `TRACK_W` | 42.0 | width of one track |
-| `TRACK_TOP_BELOW` | 8.0 | top run of the track, below the top plate |
-| `CHASSIS_HOLES` | [(90, 30), (90, -30), (-90, 30), (-90, -30)] | expansion holes used, plate frame |
+| `SPROCKETS_FRONT` | True | which end leads: True = drive sprockets and motors at the front |
 | `GROMMET_HOLE` | 6.4 | groove diameter of the grommets used |
 | `STM_L, STM_W, STM_T` | 90.0, 60.0, 1.6 | board outline |
 | `STM_HOLES` | [(4, 4), (86, 4), (4, 56), (86, 56)] | hole centres from one corner |
@@ -121,7 +127,8 @@ Centre both servos electrically before fitting the horns.
 | `LIGHT_L` | 90.0 | ; over about 92 the front light shows in shot or hits the pan gear |
 | `LIGHT_HEAD_D` | 27.0 | flashlight head |
 
-Also taken on trust: `CHASSIS_W` treats the listed 194 mm as the width across the tracks.
+The chassis values come from the maker's drawing, not from the robot itself; check the four plate
+screw positions on the real top plate before printing the interface plate.
 
 ## Known limits
 
@@ -129,6 +136,10 @@ Also taken on trust: `CHASSIS_W` treats the listed 194 mm as the width across th
   asked for; the height limit leaves no room for more. The rest has to be a loop in the pan base, or
   the clock-spring drum.
 - **Front flashlight.** Longer than about 92 mm it either shows in the camera's view or its tail hits
-  the pan gear at full right pan and full up tilt. Tilted up it also stands about 239 mm high.
+  the pan gear at full right pan and full up tilt. With the two-deck
+  chassis it also makes the robot about 249 mm tall (264 mm tilted up), over the 230 mm limit, and
+  `make check` fails on that. Without it the robot is 218 mm. The light mount needs a redesign.
+- **Cables.** Two openings line up with the wide front slot in the top plate; the smaller one leaves
+  about 8 x 13 mm, so check that the motor plugs fit.
 - **Bed.** The interface plate needs 212 × 150 mm.
 - Nothing has been printed or load-tested. The tether eyelets have no rated load.

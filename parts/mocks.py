@@ -1,23 +1,31 @@
 """Simple stand-ins for the bought hardware, for looking at and for interference checks. Not printed."""
 from .common import *
+import chassis as CH
 
 PT = P.PLATE_H + (P.GROMMET_GAP if P.GROMMETS else 0)   # boss plane above the chassis top
 
 
+def _loop(half):
+    return half + [(x, -y) for x, y in reversed(half)]
+
+
 def chassis():
-    l, bw = P.CHASSIS_L / 2, P.CHASSIS_BODY_W / 2
-    b = box(-l - P.PLATE_X, l - P.PLATE_X, -bw, bw, -PT - 55, -PT)
-    return b - [cyl(x, y, -PT - 10, -PT + 1, 3.3) for x, y in P.CHASSIS_HOLES]
+    """Top plate with its real openings, pillars, screw heads and a plain lower body."""
+    pts = [CH.place(x, y) for x, y in _loop(CH.OUTLINE)]
+    b = Pos(0, 0, -PT - CH.TOP_T) * extrude(make_face(Polyline(*pts, close=True)), CH.TOP_T)
+    b -= [Pos(x, y, -PT - 5) * extrude(SlotOverall(max(l, w), min(l, w), rotation=0 if l > w else 90)
+                                       if l != w else Circle(l / 2), 9) for x, y, l, w in CH.openings()]
+    for x, y in CH.heads():
+        b += cyl(x, y, -PT - 0.5, -PT + CH.HEAD_H, CH.HEAD_D) + cyl(x, y, -PT + CH.LOWER_Z - 1, -PT - 1, 8)
+    (x0, _), (x1, _) = CH.place(CH.LOWER[0], 0), CH.place(CH.LOWER[1], 0)
+    w = CH.LOWER[2]
+    return b + box(min(x0, x1), max(x0, x1), -w, w, -PT + CH.BODY_BOTTOM, -PT + CH.LOWER_Z)
 
 
 def tracks():
-    l, top, floor = P.CHASSIS_L / 2, -PT - P.TRACK_TOP_BELOW, -PT - P.CHASSIS_TOP_Z
-    y1 = P.CHASSIS_W / 2
-    h = top - floor
-    prof = [(-l + 40, floor), (l - 40, floor), (l, floor + h * 0.62), (l - 8, top - 6), (l - 25, top),
-            (-l + 25, top), (-l + 8, top - 6), (-l, floor + h * 0.62)]
-    prof = [(x - P.PLATE_X, z) for x, z in prof]
-    return prism_y(prof, y1 - P.TRACK_W, y1) + prism_y(prof, -y1, -y1 + P.TRACK_W)
+    prof = [(CH.place(x, 0)[0], z - PT) for x, z in CH.TRACK_LOOP]
+    y0, y1 = CH.TRACK_Y
+    return prism_y(prof, y0, y1) + prism_y(prof, -y1, -y0)
 
 
 def pi5():

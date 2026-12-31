@@ -1,5 +1,6 @@
 """1. Interface plate: M3 heat-set grid that every other part bolts to."""
 from .common import *
+import chassis
 
 
 def tether_bosses():
@@ -14,7 +15,8 @@ def clear_of_openings(x, y):
         u, v = (x - px) * c + (y - py) * s, -(x - px) * s + (y - py) * c
         if max(abs(u) - (P.PASS_L - P.PASS_W) / 2, 0) ** 2 + v ** 2 < (P.PASS_W / 2 + r) ** 2:
             return False
-    return all((x - a) ** 2 + (y - b) ** 2 >= (r + 4.2) ** 2 for a, b in P.CHASSIS_HOLES)
+    return (all((x - a) ** 2 + (y - b) ** 2 >= (r + 4.2) ** 2 for a, b in P.CHASSIS_HOLES)
+            and all((x - a) ** 2 + (y - b) ** 2 >= (r + P.HEAD_RELIEF / 2) ** 2 for a, b in chassis.heads()))
 
 
 def bosses():
@@ -40,4 +42,5 @@ def make():
     b -= [slot(x, y, P.PASS_L, P.PASS_W, -h - 1, 1, a) for x, y, a in P.PASS]
     d = P.GROMMET_HOLE if P.GROMMETS else P.M3
     b -= [cyl(x, y, -h - 1, 1, d) for x, y in P.CHASSIS_HOLES]
+    b -= [cyl(x, y, -h - 1, 1, P.HEAD_RELIEF) for x, y in chassis.heads()]
     return b

@@ -1,0 +1,152 @@
+"""4. Pan/tilt head. The pan servo stands beside a hollow shaft and turns it through a 1:1
+gear pair, so the camera ribbon has the whole pan axis to itself.
+
+Head frame: origin on the pan axis, Z = 0 on the grid bosses. The yoke and tilt bracket
+have their own frames (see below); assembly.py puts them together.
+"""
+from .common import *
+
+C = P.GEAR_M * P.GEAR_T                   # gear centre distance
+R_OUT = C / 2 + P.GEAR_M
+SHAFT_GAP = 0.6                           # gear teeth off the deck
+SHAFT_GEAR_H = 8.8
+YOKE_Z = P.RISER + SHAFT_GAP + SHAFT_GEAR_H   # yoke underside
+HORN_Z = P.RISER + (P.SV_H - P.SV_EAR_Z - P.SV_EAR_T - P.PAN_DECK) + P.SV_BOSS_H   # base of the spline
+SERVO_GEAR = (HORN_Z + 0.3, YOKE_Z - 1.0)
+SCREW_R = 14.4                            # yoke to gear screws
+STOP_R = (15.4, 19.2)                     # hard-stop groove in the deck
+LUG_HALF = 8.0                            # half width of the stop lug, degrees
+COLLAR_H = 7.0
+BASE = (-27.0, 26.5, -27.0, 67.0)         # x0, x1, y0, y1
+COLUMNS = [(-20, -20), (20, -20), (-20, 60), (20, 60)]   # on the grid
+
+# Tilt bracket, across the head (camera frame: +X forward, Y left, Z up, origin on the tilt axis)
+FACE_X = 7.0                              # front of the camera plate
+PI_Y = -12.0                              # Pi camera lens
+DIV_Y = (1.5, 3.9)                        # wall between the cameras
+FPV_Y = DIV_Y[1] + 0.2 + P.FPV / 2
+EAR_Y = (-32.0, -25.2, FPV_Y + P.FPV / 2 + 0.2, FPV_Y + P.FPV / 2 + 7.2)   # idler ear, servo ear
+TOP_Z = 21.6
+# Yoke arms: inner faces
+ARM_T = 4.0
+IDLER_Y = EAR_Y[0] - 0.6
+HORN_FACE = P.SV_H - P.SV_EAR_Z - P.SV_EAR_T - ARM_T + P.SV_BOSS_H + 0.3   # servo arm inner face to bracket
+SERVO_Y = EAR_Y[3] + HORN_FACE + P.SV_HORN_T * 0.25
+
+
+def sector(r0, r1, a0, a1, z0, z1):
+    n = max(2, int(abs(a1 - a0) / 3))
+    A = [radians(a0 + (a1 - a0) * i / n) for i in range(n + 1)]
+    pts = [(r1 * cos(a), r1 * sin(a), z0) for a in A] + [(r0 * cos(a), r0 * sin(a), z0) for a in reversed(A)]
+    return extrude(make_face(Polyline(*pts, close=True)), z1 - z0, dir=(0, 0, 1))
+
+
+def make_base():
+    """Riser with the pan bearing, servo mount and +/-95 degree stop. Prints deck down."""
+    x0, x1, y0, y1 = BASE
+    h, d, w = P.RISER, P.PAN_DECK, 2.8
+    b = rbox(x0, x1, y0, y1, 0, h, 6) - rbox(x0 + w, x1 - w, y0 + w, y1 - w, -1, h - d, 3.2)
+    b += [cyl(x, y, 0, h, P.M3_HEAD_ACCESS + 2 * P.WALL) for x, y in COLUMNS]
+    b += cyl(0, 0, h - P.PAN_BEARING, h, P.PAN_TUBE + 2 * 3.0)
+    b &= rbox(x0, x1, y0, y1, 0, h, 6)
+    for x, y in COLUMNS:
+        b -= cyl(x, y, 4, h + 1, P.M3_HEAD_ACCESS) + cyl(x, y, -1, 5, P.M3)
+    b -= cyl(0, 0, -1, h + 1, P.PAN_TUBE + P.FIT_SLIDE)
+    # The lug sits at the back (180 degrees) when the head looks ahead.
+    a = P.PAN_STOP + LUG_HALF
+    b -= sector(*STOP_R, 180 - a, 180 + a, h - 2.6, h + 1)
+    b -= Pos(0, C, h - d) * servo_cutters(d)
+    # Openings at the bottom edge: ribbon from behind, servo lead and tools at the sides.
+    b -= rbox(x0 - 1, x0 + 8, -12, 12, -5, 15, 2)
+    b -= rbox(x0 - 1, x0 + 8, 30, 50, -5, 15, 2)
+    b -= rbox(-11, 11, y0 - 1, y0 + 8, -5, 12, 2)
+    b -= rbox(-11, 11, y1 - 8, y1 + 1, -5, 12, 2)
+    b -= rbox(x1 - 8, x1 + 1, -11, 11, -5, 12, 2)
+    return b
+
+
+def make_shaft():
+    """Hollow pan shaft with its gear and stop lug. Prints gear face down."""
+    z = P.RISER
+    top = YOKE_Z
+    low = z - P.PAN_BEARING - COLLAR_H - 0.6
+    b = Pos(0, 0, z + SHAFT_GAP) * spur_gear(P.GEAR_T, P.GEAR_M, SHAFT_GEAR_H, P.GEAR_BACKLASH)
+    b += cyl(0, 0, z, z + SHAFT_GAP, 2 * STOP_R[0] - 0.4)
+    b += cyl(0, 0, low, top, P.PAN_TUBE)
+    b += sector(STOP_R[0] + 0.3, STOP_R[1] - 0.4, 180 - LUG_HALF, 180 + LUG_HALF, z - 2.1, z + SHAFT_GAP + 1)
+    b -= cyl(0, 0, low - 1, top + 1, P.PAN_BORE)
+    b -= [cyl(SCREW_R * cos(a), SCREW_R * sin(a), top - P.M3_INSERT_HOLE, top + 1, P.M3_INSERT_D)
+          for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)]
+    return b
+
+
+def make_servo_gear():
+    """Drives the shaft; the servo horn drops into its underside. Origin on the servo shaft."""
+    z0, z1 = SERVO_GEAR
+    b = Pos(0, 0, z0) * Rot(0, 0, 180 / P.GEAR_T) * spur_gear(P.GEAR_T, P.GEAR_M, z1 - z0, P.GEAR_BACKLASH)
+    b -= Pos(0, 0, z0) * Rot(180, 0, 0) * horn_pocket(z1 - z0)
+    return b
+
+
+def make_collar():
+    """Split ring that holds the shaft down from inside the base. One M3 x 16 and a nut."""
+    z1 = P.RISER - P.PAN_BEARING - 0.3
+    z0, zc = z1 - COLLAR_H, z1 - COLLAR_H / 2
+    b = cyl(0, 0, z0, z1, P.PAN_TUBE + 6) + box(10, 22, -6, 6, z0, z1)
+    b -= cyl(0, 0, z0 - 1, z1 + 1, P.PAN_TUBE + 0.05)
+    b -= box(5, 25, -0.8, 0.8, z0 - 1, z1 + 1)
+    b -= cyl_y(18.2, -10, 10, zc, P.M3)
+    return b
+
+
+def make_yoke():
+    """Turns with the pan shaft and carries the tilt servo. Yoke frame: Z = 0 is its
+    underside. Prints flat, arms up."""
+    t, h = 5.0, P.TILT_AXIS
+    b = cyl(0, 0, 0, t, 2 * R_OUT + 2)
+    b += rbox(-15, 15, IDLER_Y - ARM_T - 9, SERVO_Y + ARM_T + 9, 0, t, 4)
+    b += rbox(-26, 0, -16, 16, 0, t, 5)
+    for y0, s, top in ((IDLER_Y - ARM_T, -1, h + 7), (SERVO_Y, 1, h + 13.5)):
+        b += box(-11, 11, y0, y0 + ARM_T, 0, top)
+        outer = y0 if s < 0 else y0 + ARM_T
+        for x in (-11, 11 - 2.8):       # buttresses, either side of the servo
+            b += prism_x([(outer - s, t - 1), (outer + s * 8.5, t - 1), (outer - s, h - 4)], x, x + 2.8)
+    b += [cyl(-20, y, 0, P.M3_INSERT_HOLE + 1.2, P.M3_BOSS) for y in (-10, 10)]   # ribbon clamp seat
+    b -= cyl(0, 0, -1, t + 1, P.PAN_BORE)
+    b -= [cyl(SCREW_R * cos(a), SCREW_R * sin(a), -1, t + 1, P.M3) for a in
+          (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)]
+    b -= [cyl(-20, y, 1.2, 20, P.M3_INSERT_D) for y in (-10, 10)]
+    b -= cyl_y(0, IDLER_Y - ARM_T - 1, IDLER_Y + 1, h, P.M3)
+    # Servo outside the arm, shaft pointing in (-Y), body hanging down.
+    b -= Pos(0, SERVO_Y + ARM_T, h) * Rot(90, 0, 0) * Rot(0, 0, 90) * servo_cutters(ARM_T)
+    return b
+
+
+def make_tilt_bracket():
+    """Pi camera and FPV camera side by side, lenses parallel, with a light mount on top.
+    Prints on its face."""
+    t = P.CAM_PLATE_T
+    lo, hi = EAR_Y[0], EAR_Y[3]
+    zb = -14.0
+    b = Pos(FACE_X, PI_Y, 0) * camera_wall(lo - PI_Y, hi - PI_Y, zb, TOP_Z)
+    b += box(-6.5, FACE_X, lo, hi, TOP_Z - 6.5, TOP_Z)                       # light mount rail
+    b += box(-9, FACE_X - t + 1, *DIV_Y, zb, TOP_Z - 3)                      # wall between the cameras
+    b += box(-7, FACE_X - t + 1, EAR_Y[0], EAR_Y[1], -7, TOP_Z - 3)           # idler ear
+    b += box(-17, FACE_X - t + 1, EAR_Y[2], EAR_Y[3], -7, 7) + box(-6.5, FACE_X - t + 1, EAR_Y[2], EAR_Y[3], 0, TOP_Z - 3)
+    # FPV camera: pushed in from behind against a 1.2 mm lip.
+    f = P.FPV / 2 + 0.2
+    b -= box(-30, FACE_X - 1.2, FPV_Y - f, FPV_Y + f, -f, f)
+    b -= box(FACE_X - 2, FACE_X + 1, FPV_Y - f + 1.4, FPV_Y + f - 1.4, -f + 1.4, f - 1.4)
+    b -= cyl_y(FACE_X - 1.2 - P.FPV_HOLE_BACK, DIV_Y[0] - 1, DIV_Y[1] + 1, 0, P.M2)
+    b -= cyl_y(0, lo - 1, lo + 6.0, 0, P.M3_INSERT_D)
+    b -= Pos(0, hi, 0) * Rot(-90, 0, 0) * horn_pocket(hi - EAR_Y[2])
+    for s in (1, -1):
+        b -= cyl(0, s * P.LIGHT_SCREWS / 2, TOP_Z - P.M3_INSERT_HOLE - 0.3, TOP_Z + 1, P.M3_INSERT_D)
+    return b
+
+
+def make_ribbon_clamp():
+    """Two of these pinch a ribbon between neighbouring grid bosses, or on the yoke."""
+    b = rbox(-5, 5, -15.5, 15.5, 0, 3, 3)
+    b -= [cyl(0, s * P.PITCH / 2, -1, 4, P.M3) for s in (1, -1)]
+    return b

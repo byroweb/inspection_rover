@@ -1,5 +1,6 @@
 """Checks the parts against the brief: solids, bed, overlaps through the pan/tilt range,
 height, width and camera view. Exits non-zero if anything fails."""
+import subprocess
 import sys
 from math import atan2, degrees
 
@@ -17,16 +18,22 @@ def report(ok, text):
         fails.append(text)
 
 
-parts = assembly.printed_parts()
-for name, shape in parts.items():
-    bb = (assembly.PRINTED[name][1] * shape).bounding_box().size
-    n = len(shape.solids())
-    a, b = sorted((bb.X, bb.Y)), sorted(P.BED)
-    report(n == 1 and shape.is_valid and a[0] <= b[0] and a[1] <= b[1],
-           f"{name}: {n} solid, {bb.X:.0f} x {bb.Y:.0f} x {bb.Z:.0f} mm on the bed")
+PANS = (-95, -70, -45, -20, 0, 20, 45, 70, 95)
+POSES = [(0, 0)] + [(p, t) for p in PANS for t in (P.TILT_MIN, 0, 30, P.TILT_MAX) if (p, t) != (0, 0)]
+SHARES = 3
+share = int(sys.argv[1]) if len(sys.argv) > 1 else None      # helper process: a third of the poses
+helpers = [] if share is not None else [subprocess.Popen([sys.executable, __file__, str(k)], stdout=subprocess.PIPE, text=True)
+                                        for k in range(SHARES)]
 
-n_ins = len(interface_plate.bosses())
-report(True, f"interface plate has {n_ins} bosses left of {P.GRID_NX * P.GRID_NY}")
+parts = assembly.printed_parts()
+if share is None:
+    for name, shape in parts.items():
+        bb = (assembly.PRINTED[name][1] * shape).bounding_box().size
+        n = len(shape.solids())
+        a, b = sorted((bb.X, bb.Y)), sorted(P.BED)
+        report(n == 1 and shape.is_valid and a[0] <= b[0] and a[1] <= b[1],
+               f"{name}: {n} solid, {bb.X:.0f} x {bb.Y:.0f} x {bb.Z:.0f} mm on the bed")
+    report(True, f"interface plate has {len(interface_plate.bosses())} bosses left of {P.GRID_NX * P.GRID_NY}")
 
 
 def inside(x, y, grow):
@@ -34,13 +41,6 @@ def inside(x, y, grow):
     return any(max(abs(x - a) - max(l - w, 0) / 2, 0) ** 2 + max(abs(y - b) - max(w - l, 0) / 2, 0) ** 2
                <= (min(l, w) / 2 - grow) ** 2 for a, b, l, w in chassis.openings() if min(l, w) / 2 >= grow)
 
-
-for x, y in P.CHASSIS_HOLES:
-    report(inside(x, y, 1.5), f"plate screw at ({x}, {y}) meets an M3 opening in the top plate")
-for x, y, a in P.PASS:
-    clear = sum(inside(x + i, y + j, 0) for i in range(-14, 15) for j in range(-14, 15)
-                if (abs(i) <= 7 if a else abs(j) <= 7))
-    report(clear > 60, f"cable opening at ({x}, {y}): about {clear} mm2 open right through the top plate")
 
 items = assembly.items(parts)
 MESH = {frozenset(("Pan shaft", "Pan servo gear"))}   # gears are checked on their own below
@@ -69,10 +69,26 @@ def overlaps(pan, tilt, moving_only):
     return bad
 
 
-poses = [(0, 0)] + [(p, t) for p in (-90, -45, 0, 45, 90) for t in (P.TILT_MIN, 0, P.TILT_MAX) if (p, t) != (0, 0)]
-for k, (pan, tilt) in enumerate(poses):
-    bad = overlaps(pan, tilt, k > 0)
-    report(not bad, f"no overlaps at pan {pan}, tilt {tilt}" + (": " + "; ".join(bad) if bad else ""))
+if share is not None:
+    for pan, tilt in POSES[share::SHARES]:
+        bad = overlaps(pan, tilt, (pan, tilt) != (0, 0))
+        report(not bad, f"no overlaps at pan {pan}, tilt {tilt:.0f}" + (": " + "; ".join(bad) if bad else ""))
+    sys.exit()
+
+for x, y in P.CHASSIS_HOLES:
+    report(inside(x, y, 1.5), f"plate screw at ({x}, {y}) meets an M3 opening in the top plate")
+for what, (x0, x1, y0, y1) in zip(("ribbon opening", "lead opening"), P.PASS):
+    clear = sum(inside(x0 + i + 0.5, y0 + j + 0.5, 0) for i in range(int(x1 - x0)) for j in range(int(y1 - y0)))
+    report(clear > 60, f"{what}: about {clear} mm2 open right through the top plate")
+
+# Boards between the two chassis plates.
+for name, holes, l, w, h in (("pi", P.PI_HOLES, P.PI_L, P.PI_W, P.PI_T + max(P.PI_COOLER_H, P.PI_USB_H)),
+                             ("stm32", P.STM_HOLES, P.STM_L, P.STM_W, P.STM_T + P.STM_PARTS_H)):
+    left = chassis.GAP - P.BOARD_STANDOFF - h
+    report(left >= P.BOARD_GAP_MIN, f"{name} fits between the chassis plates with {left:.1f} mm over it")
+    pts = [(mocks.board_place(name, assembly.Pos(x - l / 2, y - w / 2, 0) * mocks.box(-1, 1, -1, 1, 0, 1))).center() for x, y in holes]
+    off = max(min(((p.X - a) ** 2 + (p.Y - b) ** 2) ** 0.5 for a, b in chassis.board_holes(name)) for p in pts)
+    report(off <= 0.6, f"{name} holes are within {off:.2f} mm of holes already in the lower plate")
 
 # Gears: same phase at any angle, so one position is enough. A little contact would mean no backlash.
 gear = next(i.shape for i in items if i.name == "Pan servo gear")
@@ -105,7 +121,7 @@ def height(tilt, light):
 report(height(0, False) <= P.MAX_HEIGHT, f"height level, no flashlight: {height(0, False):.0f} mm (limit {P.MAX_HEIGHT:.0f})")
 report(height(0, True) <= P.MAX_HEIGHT, f"height level, with flashlight: {height(0, True):.0f} mm")
 worst = max(height(t, True) for t in range(-30, 61, 15))
-print(f"note  tallest with flashlight while tilting: {worst:.0f} mm; without: {max(height(t, False) for t in range(-30, 61, 15)):.0f} mm")
+report(worst <= P.MAX_HEIGHT, f"tallest with flashlight while tilting: {worst:.0f} mm; without: {max(height(t, False) for t in range(-30, 61, 15)):.0f} mm")
 
 wide = max(max(abs(i.shape.bounding_box().min.Y), i.shape.bounding_box().max.Y) for i in items if i.printed) * 2
 report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CHASSIS_W:.0f})")
@@ -117,12 +133,11 @@ need = degrees(atan2(drop, tail))
 view = P.REAR_PITCH + P.CAM_VFOV / 2
 report(True, f"rear camera sees down {view:.0f} degrees; the tail edge is at {need:.0f}" + (" (tail in shot)" if view > need else ""))
 
-# Flashlights: the head must stay above the top edge of the camera beside it.
+# Flashlights: outside the side edge of the camera beside them.
 lens = P.CAM_DEPTH - P.CAM_T - P.CAM_STANDOFF - P.CAM_PLATE_T   # ahead of the camera wall
-for name, wall_x, clamp_x, rail in (("front", pt.FACE_X, 0.0, pt.TOP_Z), ("rear", 0.0, -7.5, mounts.REAR_TOP)):
-    ahead = clamp_x - P.LIGHT_BACK + P.LIGHT_L / 2 - (wall_x + lens)
-    up = degrees(atan2(rail + mounts.LIGHT_AXIS - P.LIGHT_HEAD_D / 2, ahead))
-    report(up > P.CAM_VFOV / 2, f"{name} flashlight is {up:.0f} degrees above the lens axis (view edge {P.CAM_VFOV / 2:.1f})")
+for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", P.LIGHT_REAR - lens, -mounts.REAR_LIGHT_Y)):
+    off = degrees(atan2(side - P.LIGHT_HEAD_D / 2, ahead))
+    report(off > P.CAM_HFOV / 2, f"{name} flashlight is {off:.0f} degrees off the lens axis (view edge {P.CAM_HFOV / 2:.0f})")
 
 # A 6 mm driver must reach every screw that goes down into the grid.
 drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS], "tof_nose_mount": [(100, y, 4.2) for y in (-40, 40)],
@@ -132,7 +147,16 @@ for name, spots in drive.items():
     blocked = [xy for *xy, z in spots if (r := parts[name] & mocks.cyl(*xy, z, z + 120, 6.0)) and sum(s.volume for s in r.solids()) > 0.01]
     report(not blocked, f"{name}: driver reaches all {len(spots)} grid screws" + (f", not {blocked}" if blocked else ""))
 
-straight = pt.YOKE_Z + 5
-print(f"note  straight ribbon length inside the pan shaft and base: {straight:.0f} mm (brief asks for 80-100 free)")
+fixed_top = max(i.shape.bounding_box().max.Z for i in items if i.group == "fixed") - floor
+report(fixed_top <= P.MAX_HEIGHT, f"tallest fixed part: {fixed_top:.0f} mm")
+
+for h in helpers:
+    text = h.communicate()[0]
+    print(text, end="")
+    if h.returncode or "FAIL" in text:
+        fails.append("poses")
+
+straight = pt.YOKE_Z + 5 + P.PLATE_H
+print(f"note  straight ribbon length from the top plate to the yoke: {straight:.0f} mm (brief asks for 80-100 free)")
 print(f"\n{len(fails)} failed")
 sys.exit(bool(fails))

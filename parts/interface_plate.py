@@ -3,19 +3,24 @@ from .common import *
 import chassis
 
 
+LINER_T = 1.4
+
+
 def tether_bosses():
     return [(x, y + s * P.PITCH / 2) for x, y in P.TETHER_AT for s in (1, -1)]
 
 
+def gap_to(x, y, r):
+    """Distance from a point to a rectangle."""
+    x0, x1, y0, y1 = r
+    return max(x0 - x, x - x1, 0) ** 2 + max(y0 - y, y - y1, 0) ** 2
+
+
 def clear_of_openings(x, y):
-    """A boss is left out where a pass-through or a chassis screw needs the space."""
+    """A boss is left out where an opening or a chassis screw needs the space."""
     r = P.M3_BOSS / 2
-    for px, py, a in P.PASS:
-        c, s = cos(radians(a)), sin(radians(a))
-        u, v = (x - px) * c + (y - py) * s, -(x - px) * s + (y - py) * c
-        if max(abs(u) - (P.PASS_L - P.PASS_W) / 2, 0) ** 2 + v ** 2 < (P.PASS_W / 2 + r) ** 2:
-            return False
-    return (all((x - a) ** 2 + (y - b) ** 2 >= (r + 4.2) ** 2 for a, b in P.CHASSIS_HOLES)
+    return (all(gap_to(x, y, p) >= r ** 2 for p in P.PASS)
+            and all((x - a) ** 2 + (y - b) ** 2 >= (r + 4.2) ** 2 for a, b in P.CHASSIS_HOLES)
             and all((x - a) ** 2 + (y - b) ** 2 >= (r + P.HEAD_RELIEF / 2) ** 2 for a, b in chassis.heads()))
 
 
@@ -39,8 +44,27 @@ def make():
     for x, y in tether:   # nut below, bolt right through
         b -= cyl(x, y, -h - 1, 1, P.M3)
         b -= hexagon(x, y, -h - 1, -h + P.M3_NUT_H, P.M3_NUT_AF)
-    b -= [slot(x, y, P.PASS_L, P.PASS_W, -h - 1, 1, a) for x, y, a in P.PASS]
+    b -= [rbox(*p, -h - 1, 1, 3) for p in P.PASS]
+    x0, x1, y0, y1 = P.PASS[0]
+    b -= rbox(x0 - 2, x1 + 2, y0 - 2, y1 + 2, -h - 1, LINER_T + 0.2 - h, 3)   # seat for the ribbon liner
+    x0, x1, yv = P.VENTS
+    b -= [rbox(x - 6, x + 6, y - 6, y + 6, -h - 1, 1, 3) for x in range(x0, x1 + 1, 20) for y in range(-yv, yv + 1, 20)
+          if all(gap_to(x, y, p) >= 100 for p in P.PASS)
+          and all((x - a) ** 2 + (y - c) ** 2 >= 14 ** 2 for a, c in chassis.heads())]
     d = P.GROMMET_HOLE if P.GROMMETS else P.M3
     b -= [cyl(x, y, -h - 1, 1, d) for x, y in P.CHASSIS_HOLES]
     b -= [cyl(x, y, -h - 1, 1, P.HEAD_RELIEF) for x, y in chassis.heads()]
     return b
+
+
+def make_liner():
+    """Keeps the camera ribbons off the steel edge of the slot in the chassis top plate. Drops
+    into the slot; the interface plate holds it down. Plate frame, prints flange down."""
+    x0, x1, y0, y1 = P.PASS[0]
+    h, xm = P.PLATE_H, (x0 + x1) / 2
+    b = rbox(x0 - 1.7, x1 + 1.7, y0 - 1.7, y1 + 1.7, -h, LINER_T - h, 3)
+    b += rbox(xm - 4.05, xm + 4.05, y0, y1, -h - chassis.TOP_T - 1.0, LINER_T - h, 2)
+    inner = rbox(xm - 2.6, xm + 2.6, y0 + 1.45, y1 - 1.45, -h - 5, 1 - h + 3, 1.2)
+    b -= inner
+    mouth = [e for e in b.faces().sort_by(Axis.Z)[-1].inner_wires()[0].edges()]
+    return fillet(mouth, 1.0)

@@ -26,12 +26,16 @@ PI_Y = -12.0                              # Pi camera lens
 DIV_Y = (1.5, 3.9)                        # wall between the cameras
 FPV_Y = DIV_Y[1] + 0.2 + P.FPV / 2
 EAR_Y = (-32.0, -25.2, FPV_Y + P.FPV / 2 + 0.2, FPV_Y + P.FPV / 2 + 7.2)   # idler ear, servo ear
-TOP_Z = 21.6
+TOP_Z = 17.6
 # Yoke arms: inner faces
 ARM_T = 4.0
+IDLER_T = 5.0                             # thick enough to sink the pivot screw head
 IDLER_Y = EAR_Y[0] - 0.6
 HORN_FACE = P.SV_H - P.SV_EAR_Z - P.SV_EAR_T - ARM_T + P.SV_BOSS_H + 0.3   # servo arm inner face to bracket
 SERVO_Y = EAR_Y[3] + HORN_FACE + P.SV_HORN_T * 0.25
+# The front flashlight lies outside the idler arm, level with the lenses.
+LIGHT_Y = IDLER_Y - IDLER_T - 0.6 - LIGHT_RO
+RING_X = (-9.0, FACE_X)
 
 
 def sector(r0, r1, a0, a1, z0, z1):
@@ -104,32 +108,38 @@ def make_yoke():
     underside. Prints flat, arms up."""
     t, h = 5.0, P.TILT_AXIS
     b = cyl(0, 0, 0, t, 2 * R_OUT + 2)
-    b += rbox(-15, 15, IDLER_Y - ARM_T - 9, SERVO_Y + ARM_T + 9, 0, t, 4)
+    b += rbox(-15, 15, IDLER_Y - IDLER_T, SERVO_Y + ARM_T + 9, 0, t, 2)
     b += rbox(-26, 0, -16, 16, 0, t, 5)
-    for y0, s, top in ((IDLER_Y - ARM_T, -1, h + 7), (SERVO_Y, 1, h + 13.5)):
-        b += box(-11, 11, y0, y0 + ARM_T, 0, top)
-        outer = y0 if s < 0 else y0 + ARM_T
-        for x in (-11, 11 - 2.8):       # buttresses, either side of the servo
-            b += prism_x([(outer - s, t - 1), (outer + s * 8.5, t - 1), (outer - s, h - 4)], x, x + 2.8)
+    # Idler arm: narrow and round-topped, so the bridge to the flashlight clamp swings over it.
+    y0, y1 = IDLER_Y - IDLER_T, IDLER_Y
+    b += prism_y([(-15, t - 1), (15, t - 1), (7, t + 9), (7, h), (-7, h), (-7, t + 9)], y0, y1) + cyl_y(0, y0, y1, h, 14)
+    # Servo arm: the servo lies flat along it, pointing back, to keep the head low.
+    xa, xb = -25.0, 14.0
+    b += rbox(xa, xb, SERVO_Y - 4, SERVO_Y + ARM_T + 9, 0, t, 2) + box(xa, xb, SERVO_Y, SERVO_Y + ARM_T, 0, h + 9)
+    for x in (xa, xb - 2.8, -7.0):
+        b += prism_x([(SERVO_Y + ARM_T - 1, t - 1), (SERVO_Y + ARM_T + 8.5, t - 1), (SERVO_Y + ARM_T - 1, h - 7.5)], x, x + 2.8)
     b += [cyl(-20, y, 0, P.M3_INSERT_HOLE + 1.2, P.M3_BOSS) for y in (-10, 10)]   # ribbon clamp seat
     b -= cyl(0, 0, -1, t + 1, P.PAN_BORE)
     b -= [cyl(SCREW_R * cos(a), SCREW_R * sin(a), -1, t + 1, P.M3) for a in
           (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4)]
     b -= [cyl(-20, y, 1.2, 20, P.M3_INSERT_D) for y in (-10, 10)]
-    b -= cyl_y(0, IDLER_Y - ARM_T - 1, IDLER_Y + 1, h, P.M3)
-    # Servo outside the arm, shaft pointing in (-Y), body hanging down.
-    b -= Pos(0, SERVO_Y + ARM_T, h) * Rot(90, 0, 0) * Rot(0, 0, 90) * servo_cutters(ARM_T)
+    b -= cyl_y(0, y0 - 1, IDLER_Y + 1, h, P.M3) + cyl_y(0, y0 - 1, y0 + 2.0, h, P.M3_HEAD + 0.6)
+    # Servo outside the arm, shaft pointing in (-Y), body toward the back.
+    b -= Pos(0, SERVO_Y + ARM_T, h) * Rot(90, 0, 0) * servo_cutters(ARM_T)
     return b
 
 
 def make_tilt_bracket():
-    """Pi camera and FPV camera side by side, lenses parallel, with a light mount on top.
-    Prints on its face."""
+    """Pi camera and FPV camera side by side, lenses parallel, and the flashlight clamp
+    level with them. Prints on its face."""
     t = P.CAM_PLATE_T
     lo, hi = EAR_Y[0], EAR_Y[3]
     zb = -14.0
     b = Pos(FACE_X, PI_Y, 0) * camera_wall(lo - PI_Y, hi - PI_Y, zb, TOP_Z)
-    b += box(-6.5, FACE_X, lo, hi, TOP_Z - 6.5, TOP_Z)                       # light mount rail
+    b += box(-6.5, FACE_X, lo, hi, TOP_Z - 2.4, TOP_Z)                       # top flange
+    ring, ring_cut = light_ring(*RING_X, up=False)
+    b += Pos(0, LIGHT_Y, 0) * ring
+    b += box(-6.5, FACE_X, LIGHT_Y, lo + 3, 8.6, TOP_Z)                      # bridge over the idler arm
     b += box(-9, FACE_X - t + 1, *DIV_Y, zb, TOP_Z - 3)                      # wall between the cameras
     b += box(-7, FACE_X - t + 1, EAR_Y[0], EAR_Y[1], -7, TOP_Z - 3)           # idler ear
     b += box(-17, FACE_X - t + 1, EAR_Y[2], EAR_Y[3], -7, 7) + box(-6.5, FACE_X - t + 1, EAR_Y[2], EAR_Y[3], 0, TOP_Z - 3)
@@ -140,8 +150,8 @@ def make_tilt_bracket():
     b -= cyl_y(FACE_X - 1.2 - P.FPV_HOLE_BACK, DIV_Y[0] - 1, DIV_Y[1] + 1, 0, P.M2)
     b -= cyl_y(0, lo - 1, lo + 6.0, 0, P.M3_INSERT_D)
     b -= Pos(0, hi, 0) * Rot(-90, 0, 0) * horn_pocket(hi - EAR_Y[2])
-    for s in (1, -1):
-        b -= cyl(0, s * P.LIGHT_SCREWS / 2, TOP_Z - P.M3_INSERT_HOLE - 0.3, TOP_Z + 1, P.M3_INSERT_D)
+    b -= [Pos(0, LIGHT_Y, 0) * c for c in ring_cut]
+    b -= cyl_y(0, LIGHT_Y - LIGHT_RO - 1, lo - 1, 0, P.M3_HEAD_ACCESS)       # driver to the pivot screw, light out
     return b
 
 

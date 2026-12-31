@@ -19,7 +19,20 @@ def chassis():
         b += cyl(x, y, -PT - 0.5, -PT + CH.HEAD_H, CH.HEAD_D) + cyl(x, y, -PT + CH.LOWER_Z - 1, -PT - 1, 8)
     (x0, _), (x1, _) = CH.place(CH.LOWER[0], 0), CH.place(CH.LOWER[1], 0)
     w = CH.LOWER[2]
-    return b + box(min(x0, x1), max(x0, x1), -w, w, -PT + CH.BODY_BOTTOM, -PT + CH.LOWER_Z)
+    body = box(min(x0, x1), max(x0, x1), -w, w, -PT + CH.BODY_BOTTOM, -PT + CH.LOWER_Z)
+    return b + (body - [cyl(x, y, -PT + CH.LOWER_Z - 6, 0, 3.2) for k in CH.BOARD_X for x, y in CH.board_holes(k)])
+
+
+def board_place(which, shape):
+    """A board on the lower plate: long side across the robot, USB-C edge toward the middle."""
+    s = 1 if P.SPROCKETS_FRONT else -1
+    x, y = CH.place(sum(CH.BOARD_X[which]) / 2, sum(CH.BOARD_Y) / 2 + 10.0)
+    return Pos(x, y, -PT + CH.LOWER_Z + P.BOARD_STANDOFF) * Rot(0, 0, 90 * s) * shape
+
+
+def standoffs(which):
+    z = -PT + CH.LOWER_Z
+    return Part() + [cyl(x, y, z, z + P.BOARD_STANDOFF, 5.0) for x, y in CH.board_holes(which)]
 
 
 def tracks():
@@ -34,7 +47,7 @@ def pi5():
     b = rbox(-l, l, -w, w, 0, t, 3) - [cyl(x - l, y - w, -1, t + 1, 2.7) for x, y in P.PI_HOLES]
     b += box(-22, 22, -14, 20, t, t + P.PI_COOLER_H)                    # active cooler
     b += box(l - 18, l + 2.5, -26, -11, t, t + 13.5)                    # Ethernet
-    b += box(l - 15, l + 2.5, -8, 6, t, t + 16) + box(l - 15, l + 2.5, 11, 25, t, t + 16)   # USB-A
+    b += box(l - 15, l + 2.5, -8, 6, t, t + P.PI_USB_H) + box(l - 15, l + 2.5, 11, 25, t, t + P.PI_USB_H)   # USB-A
     b += box(-l + 7, -l + 57, w - 6, w - 1, t, t + 8.5)                 # GPIO header
     b += box(-l + 6.7, -l + 15.7, -w - 1.2, -w + 6, t, t + 3.2)         # USB-C
     b += box(-l + 22, -l + 29, -w - 1, -w + 6, t, t + 3) + box(-l + 35, -l + 42, -w - 1, -w + 6, t, t + 3)

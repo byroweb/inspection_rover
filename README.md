@@ -43,19 +43,16 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 
 | Part | Print | On the bed | cm³ each |
 | --- | --- | --- | --- |
-| `interface_plate` | 1 | underside on the bed | 144.5 |
-| `pi5_tray` | 1 | floor on the bed | 18.7 |
-| `stm32_tray` | 1 | floor on the bed | 19.0 |
-| `pan_base` | 1 | deck on the bed (upside down) | 42.5 |
+| `interface_plate` | 1 | underside on the bed | 131.8 |
+| `ribbon_liner` | 1 | flange on the bed | 0.9 |
+| `pan_base` | 1 | deck on the bed (upside down) | 34.8 |
 | `pan_shaft` | 1 | gear on the bed, tube up; 0.12-0.16 mm layers | 14.0 |
 | `pan_servo_gear` | 1 | top face on the bed, horn pocket up | 6.2 |
 | `pan_collar` | 1 | flat | 2.2 |
-| `pan_yoke` | 1 | flat, arms up | 20.9 |
-| `tilt_bracket` | 1 | camera face on the bed | 14.2 |
-| `rear_camera_mount` | 1 | foot on the bed; supports under the hood only | 25.8 |
+| `pan_yoke` | 1 | flat, arms up | 20.8 |
+| `tilt_bracket` | 1 | camera face on the bed | 17.2 |
+| `rear_camera_mount` | 1 | foot on the bed; supports under the hood only | 28.5 |
 | `tof_nose_mount` | 1 | top face on the bed (upside down) | 15.7 |
-| `light_clamp_base` | 2 | flat | 7.1 |
-| `light_clamp_cap` | 2 | on its side | 4.0 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -63,7 +60,18 @@ PETG, 0.4 mm nozzle, 0.2 mm layers, 6 perimeters, 30 % infill unless noted.
 
 Not modelled yet: clock-spring drum, receiver and antenna holders, video bay, power panel, cable
 clips, and the test fixtures (bench stand, hatch template, ArUco plaque, pan/tilt jig, mock pier).
-The plate has free grid on both sides of the pan base and behind the trays for them.
+The middle of the plate is free for them.
+
+## Boards on the chassis
+
+The Pi 5 and the STM32 board need no printed parts. The chassis lower plate already has M3 holes 49 x 58 mm
+apart, which is the Pi's own pattern: the Pi goes at the rear set and the STM32 board at the front set,
+next to the motors. Both lie across the robot on 5 mm M2.5 standoffs, USB-C edge toward the middle.
+
+- Clear height between the plates is 25.1 mm. The Pi's USB sockets leave about 2.6 mm.
+- The camera ribbons go up through the wide slot beside the Pi, inside the printed liner.
+- To reach the boards, undo the four pillar screws through the holes in the interface plate and lift the
+  whole deck off. Leave enough slack in the ribbons and servo leads.
 
 ## How the head goes together
 
@@ -71,6 +79,7 @@ The plate has free grid on both sides of the pan base and behind the trays for t
 2. Drop the pan shaft into the bearing with the stop lug at the back. Clamp the collar from below.
 3. Bolt the base to the plate through its four corner wells, then the yoke to the shaft.
 4. Screw the tilt horn to the tilt bracket. Set the bracket between the arms and fit the idler screw.
+   The idler screw goes in through the empty flashlight clamp.
 5. Push the tilt servo in from outside, then drive the spline screw through the bracket before the
    FPV camera goes in.
 
@@ -80,15 +89,14 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 33 | grid 22 (only the ones used), pan shaft 4, yoke 2, tilt bracket 3, rear mount 2 |
-| M3 × 10 | 23 | trays 8, pan base 4, yoke 4, rear mount 4, ToF mount 2, tilt idler 1 |
+| M3 heat-set insert, 5.5 mm | 21 | grid 14 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
+| M3 × 8 | 1 | tilt idler |
+| M3 × 10 | 14 | pan base 4, yoke 4, rear mount 4, ToF mount 2 |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
-| M3 × 12 + nut | 4 | STM32 board |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |
-| M3 × 16 + nut | 1 | pan collar |
-| M3 × 30 | 4 | flashlight clamps (changes with `LIGHT_D`) |
-| M3 + washer | 4 | plate to chassis; length depends on the grommets and chassis |
-| M2.5 × 12 + nut | 4 | Raspberry Pi 5 |
+| M3 × 16 + nut | 3 | pan collar, front and rear flashlight clamps |
+| M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
+| M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
 | M2 × 6 thread-forming | 15 | cameras 8, ToF 2, servo horns 4, FPV camera 1 |
 | M2 × 8 thread-forming | 4 | servo ears |
 
@@ -99,10 +107,10 @@ Centre both servos electrically before fitting the horns.
 | `BED` | (220, 220) | printer bed; the interface plate is the part that needs it |
 | `SPROCKETS_FRONT` | True | which end leads: True = drive sprockets and motors at the front |
 | `GROMMET_HOLE` | 6.4 | groove diameter of the grommets used |
-| `STM_L, STM_W, STM_T` | 90.0, 60.0, 1.6 | board outline |
-| `STM_HOLES` | [(4, 4), (86, 4), (4, 56), (86, 56)] | hole centres from one corner |
-| `STM_HOLE_D` | M3 | hole size |
-| `STM_PARTS_H` | 16.0 | tallest connector above the board |
+| `STM_L, STM_W, STM_T` | 85.0, 56.0, 1.6 | board outline |
+| `STM_HOLES` | [(3.75, 3.75), (61.25, 3.75), (3.75, 52.25), (61.25, 52.25)] | hole centres from one corner |
+| `STM_HOLE_D` | 2.8 | hole size |
+| `STM_PARTS_H` | 15.4 | tallest connector above the board |
 | `CAM_HOLE_Y` | 10.5 | half the hole spacing across the board |
 | `CAM_HOLES_Z` | (10.0, -2.5) | hole rows above the board centre |
 | `CAM_LENS_Z` | -2.5 | lens centre above the board centre |
@@ -123,9 +131,9 @@ Centre both servos electrically before fitting the horns.
 | `TOF_W, TOF_H, TOF_T` | 25.4, 17.8, 1.6 | breakout board |
 | `TOF_HOLES` | [(-10.2, 6.4), (10.2, 6.4)] | from the board centre |
 | `TOF_SENSOR` | (0.0, 0.0) | sensor centre from the board centre |
-| `LIGHT_D` | 25.0 | flashlight body |
-| `LIGHT_L` | 90.0 | ; over about 92 the front light shows in shot or hits the pan gear |
-| `LIGHT_HEAD_D` | 27.0 | flashlight head |
+| `LIGHT_D` | 19.05 | body where the clamp grips |
+| `LIGHT_L` | 76.2 | LIGHT_L |
+| `LIGHT_HEAD_D` | 19.05 | LIGHT_HEAD_D |
 
 The chassis values come from the maker's drawing, not from the robot itself; check the four plate
 screw positions on the real top plate before printing the interface plate.
@@ -135,11 +143,10 @@ screw positions on the real top plate before printing the interface plate.
 - **Ribbon twist length.** The hollow shaft gives about 44 mm of straight ribbon, not the 80-100 mm
   asked for; the height limit leaves no room for more. The rest has to be a loop in the pan base, or
   the clock-spring drum.
-- **Front flashlight.** Longer than about 92 mm it either shows in the camera's view or its tail hits
-  the pan gear at full right pan and full up tilt. With the two-deck
-  chassis it also makes the robot about 249 mm tall (264 mm tilted up), over the 230 mm limit, and
-  `make check` fails on that. Without it the robot is 218 mm. The light mount needs a redesign.
-- **Cables.** Two openings line up with the wide front slot in the top plate; the smaller one leaves
-  about 8 x 13 mm, so check that the motor plugs fit.
+- **Flashlight.** The clamps are sized for a Coast KL45R from its listed 3.0 x 0.75 in. Change `LIGHT_D`
+  and `LIGHT_L` for another light, then run `make check`.
+- **Heat.** The Pi's fan has about 5 mm above it. Watch the temperature on the first long run.
+- **Grommets stay off.** The STM32 board's IMU sits on the chassis, so the rear camera has to be rigid to it.
+- **STM32 board.** The size is Hiwonder's RRC Lite. Check yours, and that its plugs fit the space.
 - **Bed.** The interface plate needs 212 × 150 mm.
 - Nothing has been printed or load-tested. The tether eyelets have no rated load.

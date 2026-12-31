@@ -43,27 +43,30 @@ PLATE_T = 4.0         # web between bosses
 PLATE_H = 8.0         # boss top above the plate's underside
 PLATE_X = 15.0        # plate centre ahead of the top plate centre
 HEAD_RELIEF = 13.0    # holes over the pillar screws standing on the top plate
-GROMMETS = True       # soft-mount the whole deck (STM32 and rear camera stay rigid to each other)
+GROMMETS = False      # keep off: the STM32 (IMU) is on the chassis, so the rear camera must be rigid to it
 GROMMET_GAP = 2.0     # plate to chassis with grommets
 GROMMET_HOLE = 6.4    # MEASURE groove diameter of the grommets used
-PASS_L, PASS_W = 28.0, 14.0
-PASS = [(36, 8, 90), (36, -44, 90)]  # x, y, angle; both sit over the wide slot in the top plate
+# Openings: x0, x1, y0, y1. The first two sit over the wide slots in the top plate.
+PASS = [(-44.3, -34.3, -20, 20),   # camera ribbons, up from the Pi, through the liner
+        (29, 43, -58, -30),        # servo and radio leads, up from the STM32
+        (29, 72, -10, 10),         # room for the ribbon to turn up into the pan shaft
+        (41, 68, 33.5, 50.5)]      # bottom of the pan servo
+VENTS = (-90, -50, 30)             # air for the Pi: x range and y half range of the openings between bosses
 TETHER_AT = [(-100, 50), (-100, -50)]  # eyelet centres; their bosses take through bolts and nuts
 
-# ---------------------------------------------------------------- 2 Pi 5
+# ---------------------------------------------------------------- 2 boards on the chassis lower plate
+# Both use M3 holes already in that plate, 49 x 58 mm apart, on M2.5 standoffs.
+BOARD_STANDOFF = 5.0
+BOARD_GAP_MIN = 1.5   # least space left under the top plate
 PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # from the SD-card / USB-C corner
-PI_STANDOFF = 6.0
 PI_COOLER_H = 15.0
-PI_AT = (-12.0, 34.0)  # board centre
-
-# ---------------------------------------------------------------- 3 STM32 controller
-STM_L, STM_W, STM_T = 90.0, 60.0, 1.6  # MEASURE board outline
-STM_HOLES = [(4, 4), (86, 4), (4, 56), (86, 56)]  # MEASURE hole centres from one corner
-STM_HOLE_D = M3       # MEASURE hole size
-STM_PARTS_H = 16.0    # MEASURE tallest connector above the board
-STM_STANDOFF = 6.0
-STM_AT = (-14.5, -36.0)
+PI_USB_H = 16.0
+# Hiwonder RRC Lite, from its product page. The larger ROS board is 85 x 60 with holes 57 x 49.
+STM_L, STM_W, STM_T = 85.0, 56.0, 1.6  # MEASURE board outline
+STM_HOLES = [(3.75, 3.75), (61.25, 3.75), (3.75, 52.25), (61.25, 52.25)]  # MEASURE hole centres from one corner
+STM_HOLE_D = 2.8      # MEASURE hole size
+STM_PARTS_H = 15.4    # MEASURE tallest connector above the board
 
 # ---------------------------------------------------------------- Arducam B0311 (camera facing +X, cable down)
 CAM_W, CAM_H, CAM_T = 25.0, 24.0, 1.1
@@ -74,7 +77,7 @@ CAM_DEPTH = 12.4      # board back to lens front, wide version
 CAM_WINDOW = 13.0     # MEASURE square the lens module passes through
 CAM_STANDOFF = 4.0
 CAM_PLATE_T = 3.0
-CAM_VFOV = 67.0       # vertical field of view of the wide module, degrees
+CAM_VFOV, CAM_HFOV = 67.0, 102.0  # field of view of the wide module, degrees
 FFC_W = 16.0
 
 # ---------------------------------------------------------------- SMRAZA S51 (SG90-size placeholders)
@@ -97,7 +100,7 @@ FPV_HOLE_BACK = 9.0   # MEASURE side screw hole behind the front of the body
 
 # ---------------------------------------------------------------- 4 pan / tilt head
 PAN_AT = (60.0, 0.0)
-RISER = 30.0          # top of the pan base; 27 is the least that clears the servo
+RISER = 22.0          # top of the pan base; the servo dips into an opening in the interface plate
 PAN_BORE = 18.0
 PAN_TUBE = 24.0
 PAN_STOP = 95.0       # hard stop, each way
@@ -106,7 +109,7 @@ GEAR_BACKLASH = 0.15
 PAN_DECK = 5.0
 PAN_BEARING = 14.0    # length of the plain bearing
 TILT_MIN, TILT_MAX = -30.0, 60.0
-TILT_AXIS = 28.0      # above the yoke's underside
+TILT_AXIS = 24.5      # above the yoke's underside
 
 # ---------------------------------------------------------------- 5 rear camera
 REAR_X = -92.0        # front of the camera wall, plate frame
@@ -123,12 +126,14 @@ TOF_PITCH = 12.0      # degrees down
 TOF_DROP = 26.0       # sensor below the boss plane
 TOF_GAP = 3.0         # bracket ahead of the chassis nose
 
-# ---------------------------------------------------------------- 10 flashlights
-LIGHT_D = 25.0        # MEASURE flashlight body
-LIGHT_L = 90.0        # MEASURE; over about 92 the front light shows in shot or hits the pan gear
-LIGHT_HEAD_D = 27.0   # MEASURE flashlight head
-LIGHT_BACK = 1.0      # flashlight middle behind its clamp, so the head stays out of the camera view
-LIGHT_SCREWS = 40.0   # two grid pitches; allows a body up to about 30 mm
+# ---------------------------------------------------------------- 10 flashlights: Coast KL45R (3.0 x 0.75 in listed)
+LIGHT_D = 19.05       # MEASURE body where the clamp grips
+LIGHT_L = 76.2        # MEASURE
+LIGHT_HEAD_D = 19.05  # MEASURE
+LIGHT_FIT = 0.4       # added to the clamp bore
+LIGHT_WALL = 3.0
+LIGHT_FRONT = 28.0    # front light: its front end ahead of the tilt axis
+LIGHT_REAR = 14.0     # rear light: its front end ahead of the camera wall
 
 # ---------------------------------------------------------------- limits from the brief
 MAX_HEIGHT = 230.0

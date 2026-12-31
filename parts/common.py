@@ -121,3 +121,20 @@ def camera_wall(y0, y1, z0, z1):
     flare = Pos(-t / 2, 0, 0) * Rot(0, 90, 0) * loft(
         [Rectangle(2 * w, 2 * w), Pos(0, 0, t / 2 + 0.01) * Rectangle(2 * w + t, 2 * w + t)])
     return wall - box(-t - 1, 1, -w, w, -w, w) - flare - [cyl_x(-t - s - 1, -0.6, y, z, P.M2_PILOT) for y, z in holes]
+
+
+LIGHT_R = (P.LIGHT_D + P.LIGHT_FIT) / 2
+LIGHT_RO = LIGHT_R + P.LIGHT_WALL
+
+
+def light_ring(x0, x1, up):
+    """Split ring for a flashlight along X, as (solid, cutters). One M3 x 16 and a nut close it.
+    The screw ears point up or down; its head is on the -Y side."""
+    s, xm = (1 if up else -1), (x0 + x1) / 2
+    z0, z1 = sorted((s * (LIGHT_R + 0.5), s * (LIGHT_RO + 9)))
+    zs = s * (LIGHT_RO + 4.6)
+    solid = cyl_x(x0, x1, 0, 0, 2 * LIGHT_RO) + box(x0, x1, -5.8, 5.8, z0, z1)
+    z0, z1 = sorted((0, s * (LIGHT_RO + 10)))
+    nut = Pos(xm, 0, zs) * Rot(-90, 0, 0) * hexagon(0, 0, 5.8 - 2.0, 8, P.M3_NUT_AF)
+    return solid, [cyl_x(x0 - 1, x1 + 1, 0, 0, 2 * LIGHT_R), box(x0 - 1, x1 + 1, -0.8, 0.8, z0, z1),
+                   cyl_y(xm, -7, 7, zs, P.M3), nut]

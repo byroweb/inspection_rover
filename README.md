@@ -161,7 +161,7 @@ Both lights sit with the on/off button facing up. Nothing has to come off to swi
 - **Front:** push a 3 mm rod straight down the funnel-shaped hole in the camera pod's roof. Keep the head level
   while you press. Dull the end of the rod so it does not cut the button.
 - **Rear:** it lies inside the sloping spine of the rear hull, 15° down, with a window over the button for a
-  finger. Slide it in from behind, button up, and nip it with a grub screw through the hole in the spine's left
+  finger. Slide it in from behind, button up, and nip it with a grub screw through the hole in the spine's right
   flank. To take it out, loosen the screw and push it back with a finger in the window. It lifts off with the lid.
 
 Measure from the front end of the light to the middle of its button and set `LIGHT_BUTTON`; 25.4 mm is a guess

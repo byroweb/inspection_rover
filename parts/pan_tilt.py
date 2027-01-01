@@ -9,10 +9,11 @@ from .common import *
 C = P.GEAR_M * P.GEAR_T                   # gear centre distance
 R_OUT = C / 2 + P.GEAR_M
 SHAFT_GAP = 0.6                           # gear teeth off the deck
-SHAFT_GEAR_H = 8.8
+SHAFT_GEAR_H = 12.4                       # tall enough to lift the yoke over the gear housing
 YOKE_Z = P.RISER + SHAFT_GAP + SHAFT_GEAR_H   # yoke underside
 HORN_Z = P.RISER + (P.SV_H - P.SV_EAR_Z - P.SV_EAR_T - P.PAN_DECK) + P.SV_BOSS_H   # base of the spline
-SERVO_GEAR = (HORN_Z + 0.3, YOKE_Z - 1.0)
+SERVO_GEAR = (HORN_Z + 0.3, P.RISER + 8.4)
+HOUSING_TOP = YOKE_Z - 1.6
 SCREW_R = 14.4                            # yoke to gear screws
 STOP_R = (15.4, 19.2)                     # hard-stop groove in the deck
 LUG_HALF = 8.0                            # half width of the stop lug, degrees
@@ -36,6 +37,19 @@ SERVO_Y = EAR_Y[3] + HORN_FACE + P.SV_HORN_T * 0.25
 # The front flashlight lies outside the idler arm, level with the lenses.
 LIGHT_Y = IDLER_Y - IDLER_T - 0.6 - LIGHT_RO
 RING_X = (-9.0, FACE_X)
+DISC_R = R_OUT + 2.5
+# Camera pod and servo cap: one rounded shape round the tilt axis (bracket frame).
+POD_X = (-15.5, 16.0)
+POD_Z = (-15.2, 21.0)
+POD_Y = (LIGHT_Y - 15.5, SERVO_Y - 0.7)   # its open end meets the servo cap
+POD_R = 10.0
+POD_T = 2.4
+POD_SCREWS = [(-1.5, (EAR_Y[0] + EAR_Y[1]) / 2), (-1.5, (EAR_Y[2] + EAR_Y[3]) / 2)]
+CAP_X = (-28.0, POD_X[1])
+CAP_Y1 = SERVO_Y + ARM_T + P.SV_EAR_T + P.SV_EAR_Z + 3.2
+POD_SWEEP = 23.2                          # everything on the pod but the flashlight turns inside this radius
+FOOT_Y = SERVO_Y + ARM_T + 9              # outer edge of the yoke
+CAP_SCREWS = (-17.1, 6.1)
 
 
 def sector(r0, r1, a0, a1, z0, z1):
@@ -75,6 +89,8 @@ def make_shaft():
     top = YOKE_Z
     low = z - P.PAN_BEARING - COLLAR_H - 0.6
     b = Pos(0, 0, z + SHAFT_GAP) * spur_gear(P.GEAR_T, P.GEAR_M, SHAFT_GEAR_H, P.GEAR_BACKLASH)
+    # Above the servo gear the teeth run out to a plain hub, so none show under the yoke.
+    b &= cyl(0, 0, z, z + 9.0, 60) + Pos(0, 0, z + 9.0) * Cone(R_OUT + 0.1, R_OUT - 3.4, 3.4 - 0.9, align=(Align.CENTER, Align.CENTER, Align.MIN)) + cyl(0, 0, z, top, 2 * R_OUT - 6.8)
     b += cyl(0, 0, z, z + SHAFT_GAP, 2 * STOP_R[0] - 0.4)
     b += cyl(0, 0, low, top, P.PAN_TUBE)
     b += sector(STOP_R[0] + 0.3, STOP_R[1] - 0.4, 180 - LUG_HALF, 180 + LUG_HALF, z - 2.1, z + SHAFT_GAP + 1)
@@ -107,17 +123,20 @@ def make_yoke():
     """Turns with the pan shaft and carries the tilt servo. Yoke frame: Z = 0 is its
     underside. Prints flat, arms up."""
     t, h = 5.0, P.TILT_AXIS
-    b = cyl(0, 0, 0, t, 2 * R_OUT + 2)
+    b = cyl(0, 0, 0, t, 2 * DISC_R)                                      # covers the hole in the gear housing
     b += rbox(-15, 15, IDLER_Y - IDLER_T, SERVO_Y + ARM_T + 9, 0, t, 2)
     b += rbox(-26, 0, -16, 16, 0, t, 5)
     # Idler arm: narrow and round-topped, so the bridge to the flashlight clamp swings over it.
     y0, y1 = IDLER_Y - IDLER_T, IDLER_Y
     b += prism_y([(-15, t - 1), (15, t - 1), (7, t + 9), (7, h), (-7, h), (-7, t + 9)], y0, y1) + cyl_y(0, y0, y1, h, 14)
     # Servo arm: the servo lies flat along it, pointing back, to keep the head low.
-    xa, xb = -25.0, 14.0
+    xa, xb = -25.0, 13.0
     b += rbox(xa, xb, SERVO_Y - 4, SERVO_Y + ARM_T + 9, 0, t, 2) + box(xa, xb, SERVO_Y, SERVO_Y + ARM_T, 0, h + 9)
     for x in (xa, xb - 2.8, -7.0):
         b += prism_x([(SERVO_Y + ARM_T - 1, t - 1), (SERVO_Y + ARM_T + 8.5, t - 1), (SERVO_Y + ARM_T - 1, h - 7.5)], x, x + 2.8)
+    for x in CAP_SCREWS:                                                 # blocks for the servo cap
+        b += box(x - 5.2, x + 5.2, SERVO_Y + ARM_T - 1, FOOT_Y, t - 1, 14.0)
+        b -= cyl_y(x, FOOT_Y - P.M3_INSERT_HOLE, FOOT_Y + 1, 9.0, P.M3_INSERT_D)
     b += [cyl(-20, y, 0, P.M3_INSERT_HOLE + 1.2, P.M3_BOSS) for y in (-10, 10)]   # ribbon clamp seat
     b -= cyl(0, 0, -1, t + 1, P.PAN_BORE)
     b -= [cyl(SCREW_R * cos(a), SCREW_R * sin(a), -1, t + 1, P.M3) for a in
@@ -137,8 +156,7 @@ def make_tilt_bracket():
     zb = -14.0
     b = Pos(FACE_X, PI_Y, 0) * camera_wall(lo - PI_Y, hi - PI_Y, zb, TOP_Z)
     b += box(-6.5, FACE_X, lo, hi, TOP_Z - 2.4, TOP_Z)                       # top flange
-    ring, ring_cut = light_ring(*RING_X, up=False)
-    b += Pos(0, LIGHT_Y, 0) * ring
+    b += cyl_x(*RING_X, LIGHT_Y, 0, 2 * LIGHT_RO)
     b += box(-6.5, FACE_X, LIGHT_Y, lo + 3, 8.6, TOP_Z)                      # bridge over the idler arm
     b += box(-9, FACE_X - t + 1, *DIV_Y, zb, TOP_Z - 3)                      # wall between the cameras
     b += box(-7, FACE_X - t + 1, EAR_Y[0], EAR_Y[1], -7, TOP_Z - 3)           # idler ear
@@ -150,8 +168,68 @@ def make_tilt_bracket():
     b -= cyl_y(FACE_X - 1.2 - P.FPV_HOLE_BACK, DIV_Y[0] - 1, DIV_Y[1] + 1, 0, P.M2)
     b -= cyl_y(0, lo - 1, lo + 6.0, 0, P.M3_INSERT_D)
     b -= Pos(0, hi, 0) * Rot(-90, 0, 0) * horn_pocket(hi - EAR_Y[2])
-    b -= [Pos(0, LIGHT_Y, 0) * c for c in ring_cut]
+    b -= cyl_x(RING_X[0] - 1, RING_X[1] + 1, LIGHT_Y, 0, 2 * LIGHT_R)
+    b -= cyl(0, LIGHT_Y, 0, TOP_Z + 1, P.M3_PILOT)                          # grub screw from above
+    b -= [cyl(x, y, TOP_Z - P.M3_INSERT_HOLE, TOP_Z + 1, P.M3_INSERT_D) for x, y in POD_SCREWS]
     b -= cyl_y(0, LIGHT_Y - LIGHT_RO - 1, lo - 1, 0, P.M3_HEAD_ACCESS)       # driver to the pivot screw, light out
+    return b
+
+
+def make_gear_housing():
+    """Closes both gears in and hides the base. Drops over the gears before the yoke goes on; the four
+    base screws (M3 x 30) go down through it. Head frame."""
+    x0, x1, y0, y1 = BASE
+    g, lo, top, lean = 5.6, 6.0, HOUSING_TOP, 8.5
+    plan = lambda o, r: Pos((x0 + x1) / 2, (y0 + y1) / 2, 0) * RectangleRounded(x1 - x0 + 2 * o, y1 - y0 + 2 * o, r)
+    b = Pos(0, 0, lo) * extrude(plan(g, 11), top - lo, taper=lean)
+    b = fillet(b.faces().sort_by(Axis.Z)[-1].edges(), 5)
+    b -= Pos(0, 0, lo - 0.01) * extrude(plan(g - 2.45, 8.6), top - 2.4 - lo, taper=lean)
+    for x, y in COLUMNS:
+        b += cyl(x, y, P.RISER + 0.1, top - 1, 11)
+    b -= [cyl(0, y, P.RISER - 1, top - 2.4, 2 * (R_OUT + 0.6)) for y in (0, C)]
+    b -= cyl(0, 0, 0, top + 1, 2 * (R_OUT + 0.8))
+    for x, y in COLUMNS:
+        b -= cyl(x, y, P.RISER - 1, top + 1, P.M3) + cyl(x, y, P.RISER + 2.6, top + 1, 6.6)
+    return b
+
+
+def make_pod():
+    """Hood over both cameras and the flashlight; turns with the tilt bracket. Two screws from above.
+    Bracket frame. Prints on its face."""
+    (x0, x1), (y0, y1), (z0, z1), t = POD_X, POD_Y, POD_Z, POD_T
+    keep = box(-100, 100, -200, y1, -100, 100)
+    b = pillow(x0, x1, y0, y1 + 30, z0, z1, POD_R) & keep
+    # The flashlight runs out at the back in a tapering tail; its end stays free for the switch.
+    b += Pos(-41, LIGHT_Y, 0) * Rot(0, 90, 0) * Cone(LIGHT_R + 2.6, 15.0, 28, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    b -= pillow(x0 + t, x1 - t, y0 + t, y1 + 30, z0 + t, TOP_Z + 0.1, POD_R - t)
+    b -= cyl_x(-60, 60, LIGHT_Y, 0, 2 * LIGHT_R + 0.6) + cyl_x(RING_X[0] - 0.3, RING_X[1] + 0.3, LIGHT_Y, 0, 2 * LIGHT_RO + 0.5)
+    b -= box(-60, x0 + 2, IDLER_Y - IDLER_T - 1, 0, -40, 11)                 # the tail passes the yoke's arm
+    for y, x, r, k in ((PI_Y, FACE_X + 4.0, 5.2, 1.45), (FPV_Y, FACE_X + 5.5, 7.6, 1.0)):     # flared windows
+        d = x1 - x + 1
+        b -= Pos(x, y, 0) * Rot(0, 90, 0) * Cone(r, r + k * d, d, align=(Align.CENTER, Align.CENTER, Align.MIN)) + cyl_x(0, x + 0.1, y, 0, 2 * r)
+    # Open below and behind: the ribbon, the FPV lead and the yoke's arm need the way.
+    b -= box(x0 - 1, x1 - t - 1.5, IDLER_Y - IDLER_T - 1, y1 + 1, z0 - 1, -2)
+    b -= box(x0 - 1, 0, IDLER_Y - IDLER_T - 1, y1 + 1, -3, 11)
+    b -= box(0, x1 + 1, IDLER_Y - IDLER_T - 1, IDLER_Y + 1, z0 - 1, -3)
+    for x, y in POD_SCREWS:
+        b -= cyl(x, y, 0, z1 + 1, P.M3) + cyl(x, y, z1 - 1.8, z1 + 1, 6.6)
+    return b - cyl(0, LIGHT_Y, 0, z1 + 1, P.M3)
+
+
+def make_servo_cap():
+    """Carries the pod's shape on over the tilt servo and round the back of the cameras, over the ribbon.
+    Slides on from the side; two screws into the yoke.
+    Yoke frame. Prints on its outer end."""
+    t, h, y0 = POD_T, P.TILT_AXIS, SERVO_Y
+    low = h - 9.2
+    (x0, x1), y1, z1 = CAP_X, CAP_Y1 + t, h + POD_Z[1]
+    full = pillow(x0, x1, IDLER_Y - 30, y1, h - 40, z1, POD_R)
+    b = full - pillow(x0 + t, x1 - t, IDLER_Y - 30, y1 - t, h - 40, z1 - t, POD_R - t)
+    back = (b & box(-100, 0, IDLER_Y - 2, y0 + 1, 5.3, 100)) - cyl_y(0, -100, 100, h, 2 * POD_SWEEP)
+    b = (b & box(-100, 100, y0 + 0.1, 100, low, 100)) + back
+    b += full & box(-100, 100, FOOT_Y + 0.3, 100, low, low + t)   # floor under the servo
+    b += box(x0 + 3, x1 - 3, FOOT_Y + 0.3, FOOT_Y + 0.3 + t, 1.0, low + 1)     # skirt with the screws
+    b -= [cyl_y(x, FOOT_Y - 1, FOOT_Y + 5, 9.0, P.M3) for x in CAP_SCREWS]
     return b
 
 

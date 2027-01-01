@@ -46,11 +46,14 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `interface_plate` | 1 | underside on the bed | 129.0 |
 | `ribbon_liner` | 1 | flange on the bed | 0.9 |
 | `pan_base` | 1 | deck on the bed (upside down) | 34.8 |
-| `pan_shaft` | 1 | gear on the bed, tube up; 0.12-0.16 mm layers | 14.0 |
+| `pan_shaft` | 1 | gear on the bed, tube up; 0.12-0.16 mm layers | 17.3 |
 | `pan_servo_gear` | 1 | top face on the bed, horn pocket up | 6.2 |
 | `pan_collar` | 1 | flat | 2.2 |
-| `pan_yoke` | 1 | flat, arms up | 20.8 |
-| `tilt_bracket` | 1 | camera face on the bed | 17.2 |
+| `pan_yoke` | 1 | flat, arms up | 22.5 |
+| `tilt_bracket` | 1 | camera face on the bed | 15.7 |
+| `gear_housing` | 1 | roof on the bed | 28.7 |
+| `camera_pod` | 1 | face on the bed; supports inside the hood | 25.0 |
+| `servo_cap` | 1 | outer end on the bed | 18.8 |
 | `tail_panel` | 1 | face on the bed; supports under the curved edges | 22.0 |
 | `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
 | `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
@@ -61,7 +64,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 36.3 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 41.6 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 110.9 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 109.7 |
 | `fender_front_left` | 1 | flat | 21.6 |
 | `fender_front_right` | 1 | flat | 21.6 |
 | `fender_rear_left` | 1 | flat | 22.0 |
@@ -127,7 +130,7 @@ The camera head stays on for everything but the last row: one deck screw sits un
 the ribbons and servo leads, and put a plug in every lead that crosses from deck to chassis.
 
 - **Camera head clearance.** The raised front wall curves round the sweep of the camera head. The gap to the
-  flashlight's back end is at least 7 mm at every pan and tilt angle. A longer flashlight changes that.
+  flashlight's back end is at least 6.5 mm at every pan and tilt angle. A longer flashlight changes that.
 - **VTX cooling.** A 12 V, 40 x 40 x 10 mm fan pulls air in through the roof and blows it on the VTX, 9 mm below.
   The air leaves through the slots behind the camera head, in the shoulders and in the back wall. Share the VTX's
   battery feed so the two always run together. Start the VTX at 25 mW, and check its temperature with the covers
@@ -161,11 +164,18 @@ charging opening; the front one holds the ToF sensor. Nothing is drilled.
 
 1. Melt in the inserts. Screw the pan servo under the base deck, then fit its horn and gear.
 2. Drop the pan shaft into the bearing with the stop lug at the back. Clamp the collar from below.
-3. Bolt the base to the plate through its four corner wells, then the yoke to the shaft.
+3. Lower the gear housing over both gears. Four M3 x 30 screws go down through its corners and the base into
+   the plate. Then bolt the yoke to the shaft.
 4. Screw the tilt horn to the tilt bracket. Set the bracket between the arms and fit the idler screw.
-   The idler screw goes in through the empty flashlight clamp.
+   The idler screw goes in through the empty flashlight ring.
 5. Push the tilt servo in from outside, then drive the spline screw through the bracket before the
    FPV camera goes in.
+6. Clamp the camera ribbon, slide the back shell on from the servo side, and put in its two screws.
+7. Slide the camera pod on from the front and put in its two screws from above.
+8. Slide the flashlight in from the front and nip it with the grub screw through the hole in the pod's roof.
+
+To take the whole head off, turn it until each corner of the gear housing is clear and undo the four long screws.
+To see the gears, take off the pod, the back shell and the yoke, then lift the housing.
 
 Centre both servos electrically before fitting the horns.
 
@@ -173,14 +183,15 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 51 | grid 24, fenders 12, end brackets 8 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
-| M3 × 8 | 19 | end brackets to the floor 4, tilt idler 1, covers to the grid 6, covers to the fenders 8 |
-| M3 × 8 grub screw | 1 | rear flashlight grip |
-| M3 × 10 | 26 | fender joints 4, end panels 4, pan base 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 heat-set insert, 5.5 mm | 55 | grid 24, fenders 12, end brackets 8 (only the ones used), pan shaft 4, yoke 4, tilt bracket 3 |
+| M3 × 8 | 23 | end brackets to the floor 4, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8 |
+| M3 × 8 grub screw | 2 | front and rear flashlight |
+| M3 × 30 | 4 | gear housing and pan base, right down to the plate |
+| M3 × 10 | 22 | fender joints 4, end panels 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |
-| M3 × 16 + nut | 6 | VTX fan 4, pan collar, front flashlight clamp |
+| M3 × 16 + nut | 5 | VTX fan 4, pan collar |
 | M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
 | M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
 | M2 × 6 thread-forming | 15 | cameras 8, ToF 2, servo horns 4, FPV camera 1 |
@@ -231,7 +242,7 @@ screw positions on the real top plate before printing the interface plate.
 
 ## Known limits
 
-- **Ribbon twist length.** The hollow shaft gives about 44 mm of straight ribbon, not the 80-100 mm
+- **Ribbon twist length.** The hollow shaft gives about 48 mm of straight ribbon, not the 80-100 mm
   asked for; the height limit leaves no room for more. The rest has to be a loop in the pan base, or
   the clock-spring drum.
 - **Flashlight.** The clamps are sized for a Coast KL45R from its listed 3.0 x 0.75 in. Change `LIGHT_D`

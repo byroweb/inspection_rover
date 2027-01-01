@@ -127,14 +127,8 @@ LIGHT_R = (P.LIGHT_D + P.LIGHT_FIT) / 2
 LIGHT_RO = LIGHT_R + P.LIGHT_WALL
 
 
-def light_ring(x0, x1, up):
-    """Split ring for a flashlight along X, as (solid, cutters). One M3 x 16 and a nut close it.
-    The screw ears point up or down; its head is on the -Y side."""
-    s, xm = (1 if up else -1), (x0 + x1) / 2
-    z0, z1 = sorted((s * (LIGHT_R + 0.5), s * (LIGHT_RO + 9)))
-    zs = s * (LIGHT_RO + 4.6)
-    solid = cyl_x(x0, x1, 0, 0, 2 * LIGHT_RO) + box(x0, x1, -5.8, 5.8, z0, z1)
-    z0, z1 = sorted((0, s * (LIGHT_RO + 10)))
-    nut = Pos(xm, 0, zs) * Rot(-90, 0, 0) * hexagon(0, 0, 5.8 - 2.0, 8, P.M3_NUT_AF)
-    return solid, [cyl_x(x0 - 1, x1 + 1, 0, 0, 2 * LIGHT_R), box(x0 - 1, x1 + 1, -0.8, 0.8, z0, z1),
-                   cyl_y(xm, -7, 7, zs, P.M3), nut]
+def pillow(x0, x1, y0, y1, z0, z1, r):
+    """Box rounded all over. The ends are a little tighter than the long edges along Y: equal radii
+    would leave ball corners, whose STL mesh comes out with cracks."""
+    b = fillet(box(x0, x1, y0, y1, z0, z1).edges().filter_by(Axis.Y), r)
+    return fillet([e for e in b.edges() if min(abs(e.center().Y - y0), abs(e.center().Y - y1)) < 0.01], r - 1.5)

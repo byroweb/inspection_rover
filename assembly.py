@@ -29,6 +29,9 @@ PRINTED = {
     "pan_collar": (pt.make_collar, Rot(), 1, "flat"),
     "pan_yoke": (pt.make_yoke, Rot(), 1, "flat, arms up"),
     "tilt_bracket": (pt.make_tilt_bracket, Rot(0, 90, 0), 1, "camera face on the bed"),
+    "gear_housing": (pt.make_gear_housing, Rot(180, 0, 0), 1, "roof on the bed"),
+    "camera_pod": (pt.make_pod, Rot(0, 90, 0), 1, "face on the bed; supports inside the hood"),
+    "servo_cap": (pt.make_servo_cap, Rot(-90, 0, 0), 1, "outer end on the bed"),
     "tail_panel": (mounts.make_tail_panel, Rot(0, 90, 0), 1, "face on the bed; supports under the curved edges"),
     "nose_panel": (mounts.make_nose_panel, Rot(0, 90, 0), 1, "face on the bed; supports under the curved edges"),
     "charge_plug": (mounts.make_port_plug, Rot(0, 90, 0), 1, "flange on the bed; TPU, no supports"),
@@ -68,6 +71,7 @@ def items(parts=None):
     s = parts or printed_parts()
     A, B, C_, D = "#e08a3c", "#c9743a", "#e6a562", "#b9643a"     # printed parts
     pcb, dark, metal, black = "#2f7d5b", "#4b5563", "#9aa3ad", "#3a3f47"
+    olive, drab, trim = "#6b7045", "#575c3a", "#484d4c"
     out = []
 
     def add(name, shape, group="fixed", color=A, explode=(0, 0, 0), part=""):
@@ -77,23 +81,25 @@ def items(parts=None):
     add("Ribbon liner", s["ribbon_liner"], part="ribbon_liner", color=D, explode=(0, 0, 12))
     add("Pan base", PAN * s["pan_base"], part="pan_base", explode=(25, 0, 55))
     add("Pan collar", PAN * s["pan_collar"], "pan", part="pan_collar", color=C_, explode=(25, 0, 30))
-    add("Pan shaft", PAN * s["pan_shaft"], "pan", part="pan_shaft", color=C_, explode=(25, 0, 95))
+    add("Pan shaft", PAN * s["pan_shaft"], "pan", part="pan_shaft", color=trim, explode=(25, 0, 95))
     add("Pan servo gear", SERVO_AT * s["pan_servo_gear"], part="pan_servo_gear", color=D, explode=(25, 25, 95))
-    add("Yoke", YOKE * s["pan_yoke"], "pan", part="pan_yoke", explode=(25, 0, 120))
-    add("Tilt bracket", TILT * s["tilt_bracket"], "tilt", part="tilt_bracket", color=C_, explode=(25, 0, 165))
+    add("Yoke", YOKE * s["pan_yoke"], "pan", part="pan_yoke", color=trim, explode=(25, 0, 120))
+    add("Tilt bracket", TILT * s["tilt_bracket"], "tilt", part="tilt_bracket", color=trim, explode=(25, 0, 165))
+    add("Gear housing", PAN * s["gear_housing"], part="gear_housing", color=olive, explode=(25, 0, 108))
+    add("Camera pod", TILT * s["camera_pod"], "tilt", part="camera_pod", color=olive, explode=(95, 0, 190))
+    add("Head back shell", YOKE * s["servo_cap"], "pan", part="servo_cap", color=olive, explode=(25, 85, 120))
     add("Tail panel", mounts.tail_frame() * s["tail_panel"], part="tail_panel", color="#6b7045", explode=(-70, 0, -12))
     add("Charging plug", mounts.tail_frame() * s["charge_plug"], part="charge_plug", color=black, explode=(-95, 0, -12))
     add("Tail bracket", mounts.tail_frame() * s["tail_bracket"], part="tail_bracket", color=D, explode=(-35, 0, -12))
     add("Nose bracket", mounts.nose_frame() * s["nose_bracket"], part="nose_bracket", color=D, explode=(35, 0, -12))
-    add("Kill switch panel", s["switch_panel"], part="switch_panel", explode=(0, -35, 45))
-    add("VTX tray", s["vtx_tray"], part="vtx_tray", explode=(0, 35, 45))
-    add("Receiver mast", s["receiver_mast"], part="receiver_mast", color=D, explode=(-30, -35, 45))
+    add("Kill switch panel", s["switch_panel"], part="switch_panel", color=trim, explode=(0, -35, 45))
+    add("VTX tray", s["vtx_tray"], part="vtx_tray", color=trim, explode=(0, 35, 45))
+    add("Receiver mast", s["receiver_mast"], part="receiver_mast", color=trim, explode=(-30, -35, 45))
     add("Kill switch", mocks.switch(), color="#8a2f2f", explode=(0, -60, 45))
     add("VTX", mocks.vtx(), color="#33679b", explode=(0, 35, 65))
     add("Video antenna", mocks.antenna(), color=black, explode=(0, 35, 90))
     add("Radio receiver", mocks.receiver(), color=pcb, explode=(-10, -35, 45))
     add("VTX fan", mocks.fan(), color=black, explode=(-60, 0, 100))
-    olive, drab = "#6b7045", "#575c3a"
     for name, part, col, e in (("Hull front left", "hull_front_left", olive, (20, 70, 40)), ("Hull front right", "hull_front_right", olive, (20, -70, 40)),
                                ("Hull rear", "hull_rear", olive, (-60, 0, 130)),
                                ("Fender front left", "fender_front_left", drab, (20, 70, -10)), ("Fender front right", "fender_front_right", drab, (20, -70, -10)),
@@ -101,7 +107,7 @@ def items(parts=None):
         add(name, s[part], part=part, color=col, explode=e)
     add("Nose panel", mounts.nose_frame() * s["nose_panel"], part="nose_panel", color=olive, explode=(70, 0, -12))
     for i, (x, y) in enumerate(P.TETHER_AT):
-        add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=D,
+        add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=trim,
             explode=(-30, 20 if y > 0 else -20, 45))
 
     add("Front flashlight", TILT * Pos(P.LIGHT_FRONT - P.LIGHT_L / 2, pt.LIGHT_Y, 0) * mocks.light(), "tilt", black, (70, 0, 165))
@@ -109,7 +115,7 @@ def items(parts=None):
         color=black, explode=(-130, 0, -12))
     for i, z in enumerate((0, 3.3)):
         add(f"Yoke ribbon clamp {i + 1}", YOKE * Pos(-20, 0, P.M3_INSERT_HOLE + 1.2 + z) * s["ribbon_clamp"], "pan",
-            part="ribbon_clamp", color=D, explode=(10, 0, 128 + 8 * i))
+            part="ribbon_clamp", color=trim, explode=(10, 0, 128 + 8 * i))
 
     add("Chassis", mocks.chassis(), color=metal)
     add("Tracks", mocks.tracks(), color=dark)

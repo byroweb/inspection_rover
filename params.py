@@ -133,7 +133,7 @@ LIGHT_L = 76.2        # MEASURE
 LIGHT_HEAD_D = 19.05  # MEASURE
 LIGHT_FIT = 0.4       # added to the clamp bore
 LIGHT_WALL = 3.0
-LIGHT_FRONT = 28.0    # front light: its front end ahead of the tilt axis
+LIGHT_FRONT = 25.5    # front light: its front end ahead of the tilt axis
 LIGHT_REAR = 5.0      # rear light: how far it sticks out of the tail panel, to pull it out by
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate

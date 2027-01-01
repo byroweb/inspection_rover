@@ -15,6 +15,7 @@ HALF_W = 95.0
 LOW, HIGH = 5.6, 38.0                      # roof over the front deck, roof over the switch and VTX
 REAR_WALL = -73.4                          # back of the high part, ahead of the rear camera mount
 BOTTOM = FENDER_Z[1] + 0.2
+EDGE = 17.0                                # radius of the roof edge of the low hull
 HEAD_R = 70.5                              # raised front wall bends round the pan axis: radius at its foot
 CHEEK = 8.0                                # how far forward the foot of its two shoulders reaches
 LEAN = 0.42                                # and how much it leans back: mm per mm of height
@@ -28,16 +29,22 @@ BLOCK = (10.0, 11.0)                       # fender screw block: width, height
 
 
 def _plan(grow):
-    """Top view: flat nose and tail with big rounded corners."""
-    w, n, t = HALF_W + grow, NOSE + grow, TAIL - grow
-    half = [(t, 0), (t, 52), (t + 6, 64), (t + 18, 76), (-112, w - 1), (-106, w), (78, w), (95, w - 5), (109, w - 18), (118, w - 34), (n, 50), (n, 0)]
-    return make_face(Polyline(*half, *[(x, -y) for x, y in reversed(half[1:-1])], close=True))
+    """Top view: flat nose and tail, and one smooth curve round each corner."""
+    w, n, tail, k = HALF_W + grow, NOSE + grow, TAIL - grow, 0.6     # k: 0.55 is an ellipse, 1 a corner
+
+    def corner(x0, x1, y1):        # from the straight side at x0 to the flat end at (x1, y1)
+        return [(x0, w), (x0 + k * (x1 - x0), w), (x1, y1 + k * (w - y1)), (x1, y1)]
+
+    a, b = corner(74, n, 46), corner(-100, tail, 46)
+    flip = lambda pts: [(x, -y) for x, y in pts]
+    return make_face([Line(b[0], a[0]), Bezier(*a), Line(a[3], flip(a)[3]), Bezier(*reversed(flip(a))),
+                      Line(flip(a)[0], flip(b)[0]), Bezier(*flip(b)), Line(flip(b)[3], b[3]), Bezier(*reversed(b))])
 
 
-def _across(grow, high):
+def _across(grow):
     """Cross-section: upright at the track, then one smooth cast-hull curve up to the roof."""
-    w, top = HALF_W + grow, (HIGH if high else LOW) + grow
-    a, b = (w, -12), ((w - 33, top) if high else (w - 20, top))
+    w, top = HALF_W + grow, HIGH + grow
+    a, b = (w, -12), (w - 33, top)
     k = (0.62, 0.62)                               # roundness: 0.55 is an ellipse, 1 a corner
     c = [(a[0], a[1]), (a[0], a[1] + k[0] * (b[1] - a[1])), (b[0] + k[1] * (a[0] - b[0]), b[1]), b]
     right = Bezier(*[(0, y, z) for y, z in c])
@@ -46,16 +53,10 @@ def _across(grow, high):
     return make_face([right, Line((0, *b), (0, -b[0], b[1])), left, *rest.edges()])
 
 
-def _along(grow):
-    """Side view of the low hull: sloped glacis at the nose, sloping tail."""
-    top, n, t = LOW + grow, NOSE + grow, TAIL - grow
-    pts = [(t, -60), (t, -4.5 + grow), (t + 3, -2 + grow), (-112, top), (92, top), (107, 3.2 + grow), (117, -1.5 + grow), (n, -7), (n, -60)]
-    return make_face(Polyline(*[(x, 0, z) for x, z in pts], close=True))
-
-
 def _low(grow):
-    a = Pos(0, 0, -60) * extrude(_plan(grow), 120)
-    return a & extrude(_across(grow, False), 400, dir=(1, 0, 0), both=True) & extrude(_along(grow), 200, dir=(0, 1, 0), both=True)
+    """The low hull, its roof edge rounded over all the way round."""
+    b = Pos(0, 0, -60) * extrude(_plan(grow), 60 + LOW + grow)
+    return fillet(b.faces().sort_by(Axis.Z)[-1].edges(), EDGE + grow)
 
 
 def _high(grow):
@@ -63,7 +64,7 @@ def _high(grow):
     head and flashlight; the edges are rounded over."""
     x0, top, g = REAR_WALL - grow, HIGH + grow, grow * (1 + LEAN ** 2) ** 0.5
     face = lambda z: CHEEK + g - LEAN * (z - LOW)
-    b = Pos(x0 - 1, 0, 0) * extrude(_across(grow, True), 200, dir=(1, 0, 0))
+    b = Pos(x0 - 1, 0, 0) * extrude(_across(grow), 200, dir=(1, 0, 0))
     b &= extrude(make_face(Polyline((x0, 0, -60), (x0, 0, top + 9), (face(top + 9), 0, top + 9), (face(-60), 0, -60), close=True)), 200, dir=(0, 1, 0), both=True)
     r = lambda z: HEAD_R - g + LEAN * (z - LOW)
     b -= Pos(*P.PAN_AT, -40) * Cone(r(-40), r(60), 100, align=(Align.CENTER, Align.CENTER, Align.MIN))

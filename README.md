@@ -62,13 +62,13 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `switch_panel` | 1 | foot on the bed | 13.3 |
 | `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.8 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
-| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 36.3 |
-| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 41.6 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 109.7 |
-| `fender_front_left` | 1 | flat | 21.6 |
-| `fender_front_right` | 1 | flat | 21.6 |
-| `fender_rear_left` | 1 | flat | 22.0 |
-| `fender_rear_right` | 1 | flat | 22.0 |
+| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
+| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 111.1 |
+| `fender_front_left` | 1 | flat | 22.0 |
+| `fender_front_right` | 1 | flat | 22.0 |
+| `fender_rear_left` | 1 | flat | 22.6 |
+| `fender_rear_right` | 1 | flat | 22.6 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 

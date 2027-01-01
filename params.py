@@ -117,7 +117,7 @@ END_Z = -65.4         # middle of the opening between them
 FLOOR_IN = -93.6      # inside of the chassis floor
 NOSE_HOLES_X, NOSE_HOLES_Y = 91.2, 23.9   # 4.3 mm holes in the floor behind the nose (washers)
 TAIL_HOLES_X, TAIL_HOLES_Y = -92.7, 21.5  # 3.2 mm holes in the floor behind the tail
-REAR_PITCH = 10.0     # rear camera and flashlight, degrees down; also lifts the light over the battery
+REAR_PITCH = 10.0     # rear camera, degrees down
 M3_PILOT = 2.7        # M3 grub screw straight into PETG
 
 # ---------------------------------------------------------------- 6 nose ToF
@@ -134,7 +134,12 @@ LIGHT_HEAD_D = 19.05  # MEASURE
 LIGHT_FIT = 0.4       # added to the clamp bore
 LIGHT_WALL = 3.0
 LIGHT_FRONT = 25.5    # front light: its front end ahead of the tilt axis
-LIGHT_REAR = 5.0      # rear light: how far it sticks out of the tail panel, to pull it out by
+LIGHT_REAR = 2.0      # rear light: how far it sticks out of its fairing
+LIGHT_BUTTON = 25.4   # MEASURE middle of the on/off button behind the light's front end
+LIGHT_BUTTON_W = 11.0  # MEASURE button width; a groove this wide lets it slide in
+ROD = 3.4             # guide hole for a 3 mm rod, which presses the front light's button
+AFT_LIGHT_AT = (-153.0, 0.0, 5.0)  # middle of the rear light's front end, on the aft deck
+AFT_LIGHT_PITCH = 15.0  # degrees down
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate
 SWITCH_HOLE = 12.2    # MEASURE toggle switch bushing, 12 mm thread

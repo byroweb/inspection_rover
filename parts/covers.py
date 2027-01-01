@@ -112,6 +112,21 @@ def _base():
     return BASE
 
 
+def _light_fairing():
+    """Rear flashlight socket, half sunk in the aft deck and running up into the raised part: (solid, cuts).
+    The light slides in from behind. Its button shows in a window on top, for a finger."""
+    from .mounts import rear_light_frame
+    f, back, r = rear_light_frame(), -95, 15.0
+    drop = r - LIGHT_RO                                 # wider than the socket, level with it on top
+    arch = f * (cyl_x(back, -P.LIGHT_REAR, 0, -drop, 2 * r) + box(back, -P.LIGHT_REAR, -r, r, -50, -drop)) - _low(-T)
+    tube = f * cyl_x(back, -P.LIGHT_REAR, 0, 0, 2 * LIGHT_RO) & box(-200, 0, -50, 50, -7.4, 50)
+    solid = (arch + tube) & box(-200, REAR_WALL + 0.5, -50, 50, -50, HIGH)
+    xb, w = -P.LIGHT_BUTTON, P.LIGHT_BUTTON_W
+    cuts = [f * cyl_x(-P.LIGHT_L - 0.6, 20, 0, 0, 2 * LIGHT_R), f * box(xb, 20, -w / 2, w / 2, 0, LIGHT_R + 1.2),
+            f * Pos(xb, 0, 0) * extrude(SlotOverall(22, 15.5), 40), f * cyl_y(-42, 0, 40, 0, P.M3_PILOT)]
+    return solid, cuts
+
+
 def make_hull_rear():
     """Deck cover over the kill switch, VTX and receiver, with the tail. Lifts straight off. Prints roof down."""
     lid = LOW + 0.2
@@ -123,6 +138,8 @@ def make_hull_rear():
     b -= box(SEAM - 10, SEAM + 1, -66.4, 66.4, LOW - T - 0.2, lid)          # front hull's tongue
     b -= box(SEAM - T - 0.3, SEAM + 1, -75, 75, -70, lid)
     b &= box(-200, 50, -200, 200, BOTTOM, 100)
+    solid, cuts = _light_fairing()
+    b = b + solid - cuts
     pads = [_pad(x, s * y, LOW - 1) for x, y in PADS_R for s in (1, -1)]
     b += [p for p, _ in pads]
     b -= [c for _, c in pads]
@@ -135,7 +152,7 @@ def make_hull_rear():
     fx, fy = P.FAN_AT
     b -= [box(fx + k - 1.6, fx + k + 1.6, fy - 30, fy + 30, 30, 60) & cyl(fx, fy, 20, 70, P.FAN_L - 2.5) for k in range(-15, 16, 5)]
     b -= [cyl(fx + i * P.FAN_HOLES / 2, fy + j * P.FAN_HOLES / 2, 30, 60, P.M3) for i in (1, -1) for j in (1, -1)]
-    b -= [box(REAR_WALL - 4, REAR_WALL + 4, *sorted((s * y - 1.1, s * y + 1.1)), 12, 30) for y in range(14, 50, 5) for s in (1, -1)]
+    b -= [box(REAR_WALL - 4, REAR_WALL + 4, *sorted((s * y - 1.1, s * y + 1.1)), 12, 30) for y in range(20, 51, 5) for s in (1, -1)]
     b -= [box(CHEEK - 20, CHEEK + 4, s * y - 1.1, s * y + 1.1, 12, 24) for y in (70, 74.5) for s in (1, -1)]
     b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 22, -1.1, 1.1, 12, 27) for a in range(12, 45, 4) for s in (1, -1)]
     b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:3])

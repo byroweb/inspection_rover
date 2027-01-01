@@ -50,11 +50,11 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `pan_servo_gear` | 1 | top face on the bed, horn pocket up | 6.2 |
 | `pan_collar` | 1 | flat | 2.2 |
 | `pan_yoke` | 1 | flat, arms up | 22.5 |
-| `tilt_bracket` | 1 | camera face on the bed | 15.7 |
+| `tilt_bracket` | 1 | camera face on the bed | 16.1 |
 | `gear_housing` | 1 | roof on the bed | 28.7 |
-| `camera_pod` | 1 | face on the bed; supports inside the hood | 25.0 |
+| `camera_pod` | 1 | face on the bed; supports inside the hood | 24.9 |
 | `servo_cap` | 1 | outer end on the bed | 18.8 |
-| `tail_panel` | 1 | face on the bed; supports under the curved edges | 22.0 |
+| `tail_panel` | 1 | face on the bed; supports under the curved edges | 18.2 |
 | `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
 | `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
 | `tail_bracket` | 1 | base on the bed; supports under the posts | 17.4 |
@@ -64,7 +64,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 111.1 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 138.5 |
 | `fender_front_left` | 1 | flat | 22.0 |
 | `fender_front_right` | 1 | flat | 22.0 |
 | `fender_rear_left` | 1 | flat | 22.6 |
@@ -122,7 +122,7 @@ All cover screws are M3 and take the same 2.5 mm hex key if you buy cap heads.
 | --- | --- | --- |
 | VTX, fan, receiver, kill switch, fuse | lid, straight up; unplug the fan | 4 |
 | The sides of the Pi and STM32 board, their plugs | lid, then the side unit, straight out | 4 + 2 a side |
-| Rear camera, rear flashlight | tail panel | 2 |
+| Rear camera | tail panel | 2 |
 | ToF sensor | nose panel | 2 |
 | A whole board | all covers, the pan base, then four deck screws; lift the deck | 8 + 4 + 4 |
 
@@ -141,20 +141,30 @@ now in a closed space, so run the 60 minute heat test before relying on it.
 
 ## End panels
 
-Two panels close the open ends of the chassis. The rear one holds the camera, the flashlight and a plugged
+Two panels close the open ends of the chassis. The rear one holds the camera and a plugged
 charging opening; the front one holds the ToF sensor. Nothing is drilled.
 
 1. Bolt each bracket to the floor from below, through holes already there. The front ones are 4.3 mm: use washers.
 2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its two screws.
-3. Slide the rear flashlight in from behind and nip it with the grub screw from below. It sticks out 5 mm: pull it
-   out to switch it on or charge it.
 
-- The rear camera and flashlight point 10° down. That also lifts the light's inner end over the battery.
+- The rear camera points 10° down.
 - Rear ribbon: up through the wide slot behind the STM32 board, then between the plates to the Pi, about 225 mm.
   ToF wires: up through the 9 mm hole in the deck, under the Pi.
 - **Charging.** Hiwonder's guides for its other robots charge this size of pack through its own 5.5 x 2.5 mm plug:
   robot off, unplug the pack from the robot, plug in the 12.6 V charger. The opening is there to reach that plug.
   Check your pack's label first, stay with it while it charges, and do not charge it under a house.
+
+## Flashlights
+
+Both lights sit with the on/off button facing up. Nothing has to come off to switch them.
+
+- **Front:** push a 3 mm rod straight down the funnel-shaped hole in the camera pod's roof. Keep the head level
+  while you press. Dull the end of the rod so it does not cut the button.
+- **Rear:** it lies in a fairing on the aft deck, 15° down, with a window over the button for a finger. A grub
+  screw in the fairing's side holds it. It lifts off with the rear lid.
+
+Measure from the front end of the light to the middle of its button and set `LIGHT_BUTTON`; 25.4 mm is a guess
+from "about an inch". Set `LIGHT_BUTTON_W` to the button's width.
 
 ## Wiring
 
@@ -172,7 +182,8 @@ charging opening; the front one holds the ToF sensor. Nothing is drilled.
    FPV camera goes in.
 6. Clamp the camera ribbon, slide the back shell on from the servo side, and put in its two screws.
 7. Slide the camera pod on from the front and put in its two screws from above.
-8. Slide the flashlight in from the front and nip it with the grub screw through the hole in the pod's roof.
+8. Turn the flashlight so its button faces up, slide it in from the front, and nip it with the grub screw
+   through the rear one of the two small holes in the pod's roof.
 
 To take the whole head off, turn it until each corner of the gear housing is clear and undo the four long screws.
 To see the gears, take off the pod, the back shell and the yoke, then lift the housing.
@@ -230,6 +241,8 @@ Centre both servos electrically before fitting the horns.
 | `LIGHT_D` | 19.05 | body where the clamp grips |
 | `LIGHT_L` | 76.2 | LIGHT_L |
 | `LIGHT_HEAD_D` | 19.05 | LIGHT_HEAD_D |
+| `LIGHT_BUTTON` | 25.4 | middle of the on/off button behind the light's front end |
+| `LIGHT_BUTTON_W` | 11.0 | button width; a groove this wide lets it slide in |
 | `SWITCH_HOLE` | 12.2 | toggle switch bushing, 12 mm thread |
 | `SWITCH_BODY` | (15.0, 28.5, 30.0) | width, height, depth behind the panel with terminals |
 | `SWITCH_LEVER` | 27.0 | lever tip ahead of the panel |

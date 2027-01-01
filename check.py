@@ -160,7 +160,7 @@ def hits(moving, still, way, steps):
     return sorted(bad)
 
 
-lid = [i for i in items if i.name in ("Hull rear", "VTX fan")]
+lid = [i for i in items if i.name in ("Hull rear", "VTX fan", "Rear flashlight")]
 rest = [i for i in items if i not in lid]
 bad = hits(lid, rest, (0, 0, 1), (2, 6, 12, 20, 30, 45, 60))
 report(not bad, "rear lid lifts straight off, antenna and switch in place" + (": " + "; ".join(bad) if bad else ""))
@@ -182,11 +182,19 @@ report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CH
 view, eye = P.REAR_PITCH + P.CAM_VFOV / 2, mounts.rear_frame().position
 report(True, f"rear camera lens is {eye.Z - floor:.0f} mm up and sees the floor from {(eye.Z - floor) / tan(radians(view)):.0f} mm behind it")
 
-# Flashlights: outside the side edge of the camera beside them.
+# Front flashlight: outside the side edge of the camera beside it.
 lens = P.CAM_DEPTH - P.CAM_T - P.CAM_STANDOFF - P.CAM_PLATE_T   # ahead of the camera wall
-for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", mounts.SKIN + P.LIGHT_REAR - lens - 0.5, mounts.LIGHT_Y - mounts.CAM_Y)):
-    off = degrees(atan2(side - P.LIGHT_HEAD_D / 2, ahead))
-    report(off > P.CAM_HFOV / 2, f"{name} flashlight is {off:.0f} degrees off the lens axis (view edge {P.CAM_HFOV / 2:.0f})")
+off = degrees(atan2(pt.PI_Y - pt.LIGHT_Y - P.LIGHT_HEAD_D / 2, P.LIGHT_FRONT - pt.FACE_X - lens))
+report(off > P.CAM_HFOV / 2, f"front flashlight is {off:.0f} degrees off the lens axis (view edge {P.CAM_HFOV / 2:.0f})")
+up = P.AFT_LIGHT_AT[2] - floor
+report(True, f"rear flashlight is {up:.0f} mm up; the middle of its beam meets the floor {up / tan(radians(P.AFT_LIGHT_PITCH)):.0f} mm behind it")
+
+# Buttons: a 3 mm rod straight down for the front light, a 14 mm fingertip for the rear one.
+half = P.LIGHT_D / 2 + 0.3
+for name, tool in (("3 mm rod reaches the front flashlight's button", assembly.TILT * assembly.Pos(P.LIGHT_FRONT - P.LIGHT_BUTTON, pt.LIGHT_Y, 0) * mocks.cyl(0, 0, half, 90, 3.0)),
+                   ("fingertip reaches the rear flashlight's button", mounts.rear_light_frame() * assembly.Pos(-P.LIGHT_BUTTON, 0, 0) * mocks.cyl(0, 0, half, 60, 14.0))):
+    over = [i.name for i in items if (r := tool & i.shape) and sum(s.volume for s in r.solids()) > 0.05]
+    report(not over, name + (", blocked by " + ", ".join(over) if over else ""))
 
 # A 6 mm driver must reach every screw that goes down into the grid.
 drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS],

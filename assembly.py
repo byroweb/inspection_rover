@@ -112,7 +112,7 @@ def items(parts=None):
 
     add("Front flashlight", TILT * Pos(P.LIGHT_FRONT - P.LIGHT_L / 2, pt.LIGHT_Y, 0) * mocks.light(), "tilt", black, (70, 0, 165))
     add("Rear flashlight", mounts.rear_light_frame() * Pos(-P.LIGHT_L / 2, 0, 0) * mocks.light(),
-        color=black, explode=(-130, 0, -12))
+        color=black, explode=(-150, 0, 105))
     for i, z in enumerate((0, 3.3)):
         add(f"Yoke ribbon clamp {i + 1}", YOKE * Pos(-20, 0, P.M3_INSERT_HOLE + 1.2 + z) * s["ribbon_clamp"], "pan",
             part="ribbon_clamp", color=trim, explode=(10, 0, 128 + 8 * i))

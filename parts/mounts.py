@@ -17,7 +17,6 @@ NOSE_POSTS = (-P.NOSE_HOLES_Y, P.NOSE_HOLES_Y)
 TAIL_POSTS = (-21.5, 15.5)
 PORT = (-45.0, -28.5, -7.5, 7.5)                  # charging opening: y and z limits
 CAM_Y, CAM_Z = -3.0, -2.0                         # rear camera lens
-LIGHT_Y, LIGHT_Z = 32.5, 1.0                      # flashlight axis where it passes the lip corners
 SKIN = OUT[-1][0]
 
 
@@ -71,26 +70,19 @@ def _cam():
     return Pos(0.5, CAM_Y, CAM_Z) * Rot(0, P.REAR_PITCH, 0)
 
 
-def _light():
-    return Pos(0, LIGHT_Y, LIGHT_Z) * Rot(0, P.REAR_PITCH, 0)
-
-
 def make_tail_panel():
-    """Closes the rear of the chassis: camera in the middle, flashlight socket beside it, both aimed
-    down by REAR_PITCH. Prints face down."""
-    room, f, l = _room(), _cam(), _light()
-    b = _panel(TAIL_POSTS, [(-26, -18), (11.5, 19.0)])
+    """Closes the rear of the chassis: camera in the middle, aimed down by REAR_PITCH, and the charging
+    opening. Prints face down."""
+    room, f = _room(), _cam()
+    b = _panel(TAIL_POSTS, [(-26, -18), (20, 44)])
     b += f * box(-3, 20, -13.5, 13.5, -10.5, 14.5) & room & box(-30, 30, -99, 99, -11.5, 12.5)
     b += f * camera_wall(-13.5, 13.5, -10.5, 14.5) & room
-    b += l * cyl_x(-22, 30, 0, 0, 2 * LIGHT_RO) & room
-    b += box(0.6, 6, LIGHT_Y - 5, LIGHT_Y + 5, -16, -8) & room          # thread for the grub screw
     b -= box(-20, 20, *PORT)
     w = P.CAM_WINDOW
     b -= f * box(-4, 4, -w / 2, w / 2, -w / 2, w / 2)
     b -= f * Pos(3, 0, 0) * Rot(0, 90, 0) * loft([Rectangle(14, 14), Pos(0, 0, 8) * Rectangle(26, 34)])
     b -= [f * cyl_x(-12, -0.6, s * P.CAM_HOLE_Y, z - P.CAM_LENS_Z, P.M2_PILOT) for s in (1, -1) for z in P.CAM_HOLES_Z]
-    b -= l * cyl_x(-40, 40, 0, 0, 2 * LIGHT_R)
-    return b - cyl(3.2, LIGHT_Y, -30, 0, P.M3_PILOT)
+    return b
 
 
 def make_port_plug():
@@ -109,8 +101,8 @@ def rear_frame():
 
 
 def rear_light_frame():
-    """Flashlight axis, origin at its front end."""
-    return tail_frame() * _light() * Pos(SKIN + P.LIGHT_REAR, 0, 0)
+    """Rear flashlight on the aft deck: +X is the beam, origin at its front end. Plate frame."""
+    return Pos(*P.AFT_LIGHT_AT) * Rot(0, 0, 180) * Rot(0, P.AFT_LIGHT_PITCH, 0)
 
 
 def _bracket(posts, hole_x, holes_y):

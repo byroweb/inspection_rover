@@ -36,7 +36,9 @@ HORN_FACE = P.SV_H - P.SV_EAR_Z - P.SV_EAR_T - ARM_T + P.SV_BOSS_H + 0.3   # ser
 SERVO_Y = EAR_Y[3] + HORN_FACE + P.SV_HORN_T * 0.25
 # The front flashlight lies outside the idler arm, level with the lenses.
 LIGHT_Y = IDLER_Y - IDLER_T - 0.6 - LIGHT_RO
-RING_X = (-9.0, FACE_X)
+RING_X = (-11.5, FACE_X)
+BUTTON_X = P.LIGHT_FRONT - P.LIGHT_BUTTON  # the front light's button, turned to the top
+GRUB_X = -8.6
 DISC_R = R_OUT + 2.5
 # Camera pod and servo cap: one rounded shape round the tilt axis (bracket frame).
 POD_X = (-15.5, 16.0)
@@ -169,7 +171,12 @@ def make_tilt_bracket():
     b -= cyl_y(0, lo - 1, lo + 6.0, 0, P.M3_INSERT_D)
     b -= Pos(0, hi, 0) * Rot(-90, 0, 0) * horn_pocket(hi - EAR_Y[2])
     b -= cyl_x(RING_X[0] - 1, RING_X[1] + 1, LIGHT_Y, 0, 2 * LIGHT_R)
-    b -= cyl(0, LIGHT_Y, 0, TOP_Z + 1, P.M3_PILOT)                          # grub screw from above
+    b += box(RING_X[0], -6, LIGHT_Y - 5, LIGHT_Y + 5, 8, 14.2)
+    b -= cyl_x(RING_X[0] - 1, RING_X[1] + 1, LIGHT_Y, 0, 2 * LIGHT_R)
+    b -= cyl(GRUB_X, LIGHT_Y, 0, TOP_Z + 1, P.M3_PILOT)                     # grub screw from above
+    b -= cyl(BUTTON_X, LIGHT_Y, 0, TOP_Z + 1, P.ROD)                        # rod to the button, straight down
+    w = P.LIGHT_BUTTON_W / 2
+    b -= box(BUTTON_X - w, FACE_X + 1, LIGHT_Y - w, LIGHT_Y + w, 0, LIGHT_R + 1.2)   # the button slides in here
     b -= [cyl(x, y, TOP_Z - P.M3_INSERT_HOLE, TOP_Z + 1, P.M3_INSERT_D) for x, y in POD_SCREWS]
     b -= cyl_y(0, LIGHT_Y - LIGHT_RO - 1, lo - 1, 0, P.M3_HEAD_ACCESS)       # driver to the pivot screw, light out
     return b
@@ -213,7 +220,10 @@ def make_pod():
     b -= box(0, x1 + 1, IDLER_Y - IDLER_T - 1, IDLER_Y + 1, z0 - 1, -3)
     for x, y in POD_SCREWS:
         b -= cyl(x, y, 0, z1 + 1, P.M3) + cyl(x, y, z1 - 1.8, z1 + 1, 6.6)
-    return b - cyl(0, LIGHT_Y, 0, z1 + 1, P.M3)
+    w = P.LIGHT_BUTTON_W / 2
+    b -= box(0, x1 + 1, LIGHT_Y - w, LIGHT_Y + w, 0, LIGHT_R + 1.5)
+    b -= cyl(BUTTON_X, LIGHT_Y, 0, z1 + 1, P.ROD) + Pos(BUTTON_X, LIGHT_Y, z1 - 1.5) * Cone(P.ROD / 2, P.ROD / 2 + 1.6, 1.6, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return b - cyl(GRUB_X, LIGHT_Y, 0, z1 + 1, P.M3)
 
 
 def make_servo_cap():

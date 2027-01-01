@@ -84,8 +84,6 @@ if share is not None:
 
 for x, y in P.CHASSIS_HOLES:
     report(inside(x, y, 1.5), f"plate screw at ({x}, {y}) meets an M3 opening in the top plate")
-for x, y in mounts.TAIL_SCREWS + mounts.NOSE_SCREWS:
-    report(inside(x, y, 1.5), f"{'tail' if x < 0 else 'nose'} unit screw at ({x}, {y}) meets an opening in the top plate")
 for what, (x0, x1, y0, y1) in zip(("ribbon opening", "lead opening"), P.PASS):
     clear = sum(inside(x0 + i + 0.5, y0 + j + 0.5, 0) for i in range(int(x1 - x0)) for j in range(int(y1 - y0)))
     report(clear > 60, f"{what}: about {clear} mm2 open right through the top plate")
@@ -135,7 +133,7 @@ report(worst <= P.MAX_HEIGHT, f"tallest with flashlight while tilting: {worst:.0
 ribbon_x, ribbon_z = (P.PASS[0][0] + P.PASS[0][1]) / 2, P.PLATE_H + chassis.TOP_T + 18     # slit, and the depth of the Pi's connector
 pi_edge = mocks.board_place("pi", mocks.pi5()).bounding_box().min.X + 5
 front = abs(pi_edge - ribbon_x) + ribbon_z + P.PAN_AT[0] - ribbon_x + 2 * P.PLATE_H + pt.YOKE_Z + P.TILT_AXIS + 15 + P.FFC_LOOP
-rear = 2 * 18 + pi_edge - P.REAR_X + 30      # over the STM32, between the plates
+rear = 2 * 18 + pi_edge + 104 + 75      # over the STM32, down through the wide slot at x = -104, back to the tail
 for name, need in (("front", front), ("rear", rear)):
     report(need <= P.FFC_L, f"{name} camera ribbon needs about {need:.0f} of {P.FFC_L:.0f} mm")
 
@@ -149,12 +147,12 @@ wide = max(max(abs(i.shape.bounding_box().min.Y), i.shape.bounding_box().max.Y) 
 report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CHASSIS_W:.0f})")
 
 # Rear camera: where the bottom of its view meets the floor.
-view = P.REAR_PITCH + P.CAM_VFOV / 2
-report(True, f"rear camera lens is {P.REAR_LENS_Z - floor:.0f} mm up and sees the floor from {(P.REAR_LENS_Z - floor) / tan(radians(view)):.0f} mm behind it")
+view, eye = P.REAR_PITCH + P.CAM_VFOV / 2, mounts.rear_frame().position
+report(True, f"rear camera lens is {eye.Z - floor:.0f} mm up and sees the floor from {(eye.Z - floor) / tan(radians(view)):.0f} mm behind it")
 
 # Flashlights: outside the side edge of the camera beside them.
 lens = P.CAM_DEPTH - P.CAM_T - P.CAM_STANDOFF - P.CAM_PLATE_T   # ahead of the camera wall
-for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", P.REAR_X - lens - covers.TAIL + P.LIGHT_REAR, abs(P.REAR_LIGHT_AT[0]))):
+for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", mounts.SKIN + P.LIGHT_REAR - lens - 0.5, mounts.LIGHT_Y - mounts.CAM_Y)):
     off = degrees(atan2(side - P.LIGHT_HEAD_D / 2, ahead))
     report(off > P.CAM_HFOV / 2, f"{name} flashlight is {off:.0f} degrees off the lens axis (view edge {P.CAM_HFOV / 2:.0f})")
 

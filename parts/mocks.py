@@ -19,8 +19,20 @@ def chassis():
         b += cyl(x, y, -PT - 0.5, -PT + CH.HEAD_H, CH.HEAD_D) + cyl(x, y, -PT + CH.LOWER_Z - 1, -PT - 1, 8)
     (x0, _), (x1, _) = CH.place(CH.LOWER[0], 0), CH.place(CH.LOWER[1], 0)
     w = CH.LOWER[2]
-    body = box(min(x0, x1), max(x0, x1), -w, w, -PT + CH.BODY_BOTTOM, -PT + CH.LOWER_Z)
-    return b + (body - [cyl(x, y, -PT + CH.LOWER_Z - 6, 0, 3.2) for k in CH.BOARD_X for x, y in CH.board_holes(k)])
+    # Motor bay: deck, floor, side plates, sloped lips, battery and motors.
+    x0, x1, top = min(x0, x1), max(x0, x1), -PT + CH.LOWER_Z
+    f0, z = P.FLOOR_IN, P.END_Z
+    body = box(-112, 94.5, -w, w, top - 2, top) + box(-112, 94.5, -w, w, f0 - 2, f0)
+    for s, x in ((1, P.END_X[0]), (-1, P.END_X[1])):
+        for k in (1, -1):
+            body += prism_y([(x - s * a, z + k * c) for a, c in ((0, 15.2), (1.4, 13.8), (17, 29.3), (20, 29.3), (20, 30.3), (15.1, 30.3))], -w, w)
+    body += [box(-112, 94, *sorted((s * (w - 1.9), s * w)), f0, top - 2) for s in (1, -1)]
+    body += box(-78, -11, -36, 36, f0, -70.6)                                # battery
+    body += box(29, 66, -38, 38, -79, -51) + [box(27, 93, *sorted((s * 38, s * 48.8)), -79, -51) for s in (1, -1)]
+    body -= [cyl(P.NOSE_HOLES_X, s * P.NOSE_HOLES_Y, f0 - 5, f0 + 5, 4.3) for s in (1, -1)]
+    body -= [cyl(P.TAIL_HOLES_X, s * P.TAIL_HOLES_Y, f0 - 5, f0 + 5, 3.2) for s in (1, -1)]
+    body -= box(-109, -99, -22, 22, top - 5, top + 5) + cyl(83.8, 0, top - 5, top + 5, 9)   # ways up for cables
+    return b + (body - [cyl(x, y, top - 6, 0, 3.2) for k in CH.BOARD_X for x, y in CH.board_holes(k)])
 
 
 def board_place(which, shape):
@@ -123,8 +135,9 @@ def vtx():
 
 
 def antenna():
-    x, y = P.VTX_AT[0], P.VTX_AT[1] + 23
-    return cyl(x, y, P.SMA_Z - 10, P.SMA_Z + 8, 6.2) + cyl(x, y, P.SMA_Z + 8, P.SMA_Z + P.ANTENNA_L, P.ANTENNA_D)
+    """Stubby antenna head on its seat, cable down to the VTX."""
+    x, y, z = P.VTX_AT[0], P.VTX_AT[1] + 23, P.ANTENNA_SEAT
+    return fillet(cyl(x, y, z, z + P.ANTENNA_L, P.ANTENNA_D).edges().filter_by(GeomType.CIRCLE).sort_by(Axis.Z)[-1:], 5) + cyl(x, y, 14, z, 1.8)
 
 
 def receiver():

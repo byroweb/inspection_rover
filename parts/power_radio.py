@@ -30,11 +30,13 @@ def make_vtx_tray():
     (cx, cy), h, s = P.VTX_AT, 4.0, P.VTX_HOLES / 2
     b = rbox(cx - 20, cx + 20, cy - 23, cy + 31, 0, h, 3) - rbox(cx - 5, cx + 5, cy - 14, cy + 12, -1, h + 1, 3)
     b += [cyl(cx + i * s, cy + j * s, 0, h + P.VTX_STANDOFF, 6.4) for i in (1, -1) for j in (1, -1)]
-    # Antenna post at the outboard edge: the socket points up, its cable comes in from below.
-    y1, z = cy + 31, P.SMA_Z
-    b += box(cx - 6, cx + 6, y1 - 3, y1, 0, z) + box(cx - 6, cx + 6, y1 - 13, y1, z - 3, z)
-    b += [prism_x([(y1 - 2, z - 14), (y1 - 2, z - 1), (y1 - 13, z - 1), (y1 - 13, z - 3)], x, x + 2.4) for x in (cx - 6, cx + 3.6)]
-    b -= cyl(cx, y1 - 8, z - 5, z + 1, P.SMA_HOLE)
+    # Antenna seat at the outboard edge. It fills the hole in the hull roof; the cable drops in from the side.
+    y1, z, ya, top = cy + 31, 24.0, cy + 23, P.ANTENNA_SEAT
+    b += box(cx - 6, cx + 6, y1 - 3, y1, 0, z) + box(cx - 6, cx + 6, y1 - 14, y1, z - 3, z)
+    b += [prism_x([(y1 - 2, z - 14), (y1 - 2, z - 1), (y1 - 14, z - 1), (y1 - 14, z - 3)], x, x + 2.4) for x in (cx - 6, cx + 3.6)]
+    b += cyl(cx, ya, z - 1, top, 11) + Pos(cx, ya, top - 6.5) * Cone(5.5, 9.0, 4, align=(Align.CENTER, Align.CENTER, Align.MIN)) + cyl(cx, ya, top - 2.5, top, 18)
+    b -= cyl(cx, ya, z - 5, top + 1, 6.0) + box(cx - P.ANTENNA_CABLE / 2, cx + P.ANTENNA_CABLE / 2, ya - 20, ya, z - 5, top + 1)
+    b -= [cyl(x, y, z, top + 1, 6.8) for x, y in P.VTX_SCREWS if y > cy]      # hex driver past the seat
     b -= [cyl(cx + i * s, cy + j * s, h + P.VTX_STANDOFF - 7, h + P.VTX_STANDOFF + 1, P.VTX_PILOT) for i in (1, -1) for j in (1, -1)]
     return b - _feet(P.VTX_SCREWS, h)
 

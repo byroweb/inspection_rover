@@ -62,9 +62,9 @@ PI_L, PI_W, PI_T = 85.0, 56.0, 1.5
 PI_HOLES = [(3.5, 3.5), (61.5, 3.5), (3.5, 52.5), (61.5, 52.5)]  # from the SD-card / USB-C corner
 PI_COOLER_H = 15.0
 PI_USB_H = 16.0
-# Hiwonder RRC Lite, from its product page. The larger ROS board is 85 x 60 with holes 57 x 49.
-STM_L, STM_W, STM_T = 85.0, 56.0, 1.6  # MEASURE board outline
-STM_HOLES = [(3.75, 3.75), (61.25, 3.75), (3.75, 52.25), (61.25, 52.25)]  # MEASURE hole centres from one corner
+# The kit's STM32 board, from Hiwonder's chassis specification: 85 x 60 x 16, holes 57 x 49.
+STM_L, STM_W, STM_T = 85.0, 60.0, 1.6
+STM_HOLES = [(4.0, 5.5), (61.0, 5.5), (4.0, 54.5), (61.0, 54.5)]  # MEASURE distance from the edges
 STM_HOLE_D = 2.8      # MEASURE hole size
 STM_PARTS_H = 15.4    # MEASURE tallest connector above the board
 
@@ -111,19 +111,21 @@ PAN_BEARING = 14.0    # length of the plain bearing
 TILT_MIN, TILT_MAX = -30.0, 60.0
 TILT_AXIS = 24.5      # above the yoke's underside
 
-# ---------------------------------------------------------------- 5 rear camera
-REAR_X = -146.5       # front of the camera wall, plate frame; the lens stops 2 mm inside the hull
-REAR_LENS_Z = -27.0
-REAR_PITCH = 10.0     # degrees down
-REAR_LIGHT_AT = (-52.0, -20.4)  # flashlight axis y, z: beside the STM32, under the top plate
+# ---------------------------------------------------------------- 5, 6 panels in the open ends of the chassis
+END_X = (112.9, -130.7)  # corners of the sloped steel lips, front and rear
+END_Z = -65.4         # middle of the opening between them
+FLOOR_IN = -93.6      # inside of the chassis floor
+NOSE_HOLES_X, NOSE_HOLES_Y = 91.2, 23.9   # 4.3 mm holes in the floor behind the nose (washers)
+TAIL_HOLES_X, TAIL_HOLES_Y = -92.7, 21.5  # 3.2 mm holes in the floor behind the tail
+REAR_PITCH = 10.0     # rear camera and flashlight, degrees down; also lifts the light over the battery
+M3_PILOT = 2.7        # M3 grub screw straight into PETG
 
 # ---------------------------------------------------------------- 6 nose ToF
 TOF_W, TOF_H, TOF_T = 25.4, 17.8, 1.6  # MEASURE breakout board
 TOF_HOLES = [(-10.2, 6.4), (10.2, 6.4)]  # MEASURE from the board centre
 TOF_SENSOR = (0.0, 0.0)  # MEASURE sensor centre from the board centre
 TOF_FOV = 63.0        # diagonal cone, degrees
-TOF_PITCH = 12.0      # degrees down
-TOF_Z = -21.5         # sensor height
+TOF_PITCH = 0.0       # level: 62 mm up, its lower rows meet the floor about 150 mm ahead
 
 # ---------------------------------------------------------------- 10 flashlights: Coast KL45R (3.0 x 0.75 in listed)
 LIGHT_D = 19.05       # MEASURE body where the clamp grips
@@ -132,7 +134,7 @@ LIGHT_HEAD_D = 19.05  # MEASURE
 LIGHT_FIT = 0.4       # added to the clamp bore
 LIGHT_WALL = 3.0
 LIGHT_FRONT = 28.0    # front light: its front end ahead of the tilt axis
-LIGHT_REAR = 7.0      # rear light: how far it sticks out of the hull, to pull it out by
+LIGHT_REAR = 5.0      # rear light: how far it sticks out of the tail panel, to pull it out by
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate
 SWITCH_HOLE = 12.2    # MEASURE toggle switch bushing, 12 mm thread
@@ -147,8 +149,9 @@ VTX_PILOT = 2.5       # MEASURE M3 thread-forming
 VTX_STANDOFF = 6.0
 VTX_AT = (-50.0, 40.0)
 VTX_SCREWS = [(-40, 60), (-60, 60), (-40, 40), (-60, 40)]
-SMA_HOLE, SMA_Z = 6.5, 24.0
-ANTENNA_L, ANTENNA_D = 60.0, 15.0  # MEASURE video antenna above its socket
+ANTENNA_SEAT = 38.0   # underside of the antenna head, level with the hull roof
+ANTENNA_L, ANTENNA_D = 20.0, 17.5  # MEASURE Lumenier AXII 2 head (listed 78 x 17.5 with its 45 mm cable and plug)
+ANTENNA_CABLE = 2.6   # slot for its RG178 cable
 RX = (11.0, 16.0, 5.4)  # FrSky R-XSR, listed 16 x 11 x 5.4
 MAST_H = 70.0
 MAST_Y = -20.0

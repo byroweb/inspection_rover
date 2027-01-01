@@ -18,11 +18,7 @@ BOTTOM = FENDER_Z[1] + 0.2
 PADS_F = [(0, 60), (100, 60)]              # grid screws, and their mirror images
 PADS_R = [(-80, 60)]
 SIDE_X = (-8.0, 62.0, -36.0, -100.0)       # screws through the hull sides into the fenders
-END_Y, END_YR = 40.0, 28.0                               # and through nose and tail
-TAIL_POD = (17.0, -43.0)                   # rear camera box: half width, bottom
-LIGHT_POD = (-65.0, -39.0, -33.4)          # rear flashlight socket: y range, bottom
-NOSE_POD = (15.5, -30.5)                   # ToF unit: half width, bottom
-POD_TOP = -P.PLATE_H - 1.9
+END_Y = 40.0                               # and through nose and tail
 BLOCK = (10.0, 11.0)                       # fender screw block: width, height
 
 
@@ -87,7 +83,6 @@ def make_hull_front(side):
     b -= [c for _, c in pads]
     (px, py), (x0, x1, y0, y1) = P.PAN_AT, _base()
     b -= rbox(px + x0 - 0.8, px + x1 + 0.8, py + y0 - 0.8, py + y1 + 0.8, -2, 20, 6)
-    b -= box(112, 140, -NOSE_POD[0] - 0.3, NOSE_POD[0] + 0.3, -60, POD_TOP)   # ToF unit
     b -= _side_screws(SIDE_X[:2]) + _vents(6, 51, -24, -12)
     b -= [cyl_x(NOSE - 9, NOSE + 1, s * END_Y, (BOTTOM + FENDER_Z[1] + BLOCK[1]) / 2, P.M3) for s in (1, -1)]
     return b & (box(-60, 200, 0.15, 200, -70, 100) if side > 0 else box(-60, 200, -200, -0.15, -70, 100))
@@ -110,9 +105,6 @@ def make_hull_rear():
     b += [p for p, _ in pads]
     b -= [c for _, c in pads]
     b -= [rbox(-107, -85.4, *sorted((s * 33.8, s * 66.2)), -2, 20, 3) for s in (1, -1)]   # tether eyes
-    # Notches for the camera box and the flashlight socket, open below so the hull lifts straight off.
-    b -= box(-170, -140, -TAIL_POD[0] - 0.3, TAIL_POD[0] + 0.3, -60, POD_TOP)
-    b -= box(-170, -124, LIGHT_POD[0] - 0.3, LIGHT_POD[1] + 0.3, -60, POD_TOP)
     b -= box(-67.7, -32.3, -200, P.SWITCH_FACE_Y + 3.3, -0.4, 35.8)          # kill switch recess
     ax, ay = P.VTX_AT[0], P.VTX_AT[1] + 23
     b -= cyl(ax, ay, 0, 60, P.ANTENNA_D + 3)
@@ -120,7 +112,7 @@ def make_hull_rear():
     # Engine-deck grille over the VTX, and louvres in the sides.
     b -= [box(x - 0.9, x + 0.9, 18, 44, 30, 60) for x in range(-66, -29, 5)]
     b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:])
-    b -= [cyl_x(TAIL - 1, TAIL + 9, s * END_YR, (BOTTOM + FENDER_Z[1] + BLOCK[1]) / 2, P.M3) for s in (1, -1)]
+    b -= [cyl_x(TAIL - 1, TAIL + 9, s * END_Y, (BOTTOM + FENDER_Z[1] + BLOCK[1]) / 2, P.M3) for s in (1, -1)]
     return b
 
 
@@ -140,12 +132,6 @@ def make_fender(front, side):
         b -= cyl_y(x, y - P.M3_INSERT_HOLE, y + 1, zm, P.M3_INSERT_D)
     s = 1 if front else -1
     xe = NOSE - g if front else TAIL + g
-    ye = END_Y if front else END_YR
-    b += box(*sorted((xe, xe - s * 9)), ye - w, ye + w, z1 - 1, z1 + h)
-    b -= cyl_x(*sorted((xe - s * P.M3_INSERT_HOLE, xe + s)), ye, zm, P.M3_INSERT_D)
-    b = b if side > 0 else mirror(b, Plane.XZ)
-    if not front:
-        b -= box(-170, -131.2, -TAIL_POD[0] - 0.3, TAIL_POD[0] + 0.3, -60, 0)
-        if side < 0:
-            b -= box(-170, -123.7, LIGHT_POD[0] - 0.3, LIGHT_POD[1] + 0.3, -60, 0)
-    return b
+    b += box(*sorted((xe, xe - s * 9)), END_Y - w, END_Y + w, z1 - 1, z1 + h)
+    b -= cyl_x(*sorted((xe - s * P.M3_INSERT_HOLE, xe + s)), END_Y, zm, P.M3_INSERT_D)
+    return b if side > 0 else mirror(b, Plane.XZ)

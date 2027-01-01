@@ -29,8 +29,11 @@ PRINTED = {
     "pan_collar": (pt.make_collar, Rot(), 1, "flat"),
     "pan_yoke": (pt.make_yoke, Rot(), 1, "flat, arms up"),
     "tilt_bracket": (pt.make_tilt_bracket, Rot(0, 90, 0), 1, "camera face on the bed"),
-    "rear_camera_mount": (mounts.make_rear_mount, Rot(180, 0, 0), 1, "foot on the bed (upside down); supports under the camera wall"),
-    "tof_nose_mount": (mounts.make_tof_mount, Rot(180, 0, 0), 1, "foot on the bed (upside down)"),
+    "tail_panel": (mounts.make_tail_panel, Rot(0, 90, 0), 1, "face on the bed; supports under the curved edges"),
+    "nose_panel": (mounts.make_nose_panel, Rot(0, 90, 0), 1, "face on the bed; supports under the curved edges"),
+    "charge_plug": (mounts.make_port_plug, Rot(0, 90, 0), 1, "flange on the bed; TPU, no supports"),
+    "tail_bracket": (mounts.make_tail_bracket, Rot(), 1, "base on the bed; supports under the posts"),
+    "nose_bracket": (mounts.make_nose_bracket, Rot(), 1, "base on the bed; supports under the posts"),
     "switch_panel": (pr.make_switch_panel, Rot(), 1, "foot on the bed"),
     "vtx_tray": (pr.make_vtx_tray, Rot(), 1, "flat; small support under the antenna shelf"),
     "receiver_mast": (pr.make_receiver_mast, Rot(), 1, "foot on the bed"),
@@ -78,7 +81,10 @@ def items(parts=None):
     add("Pan servo gear", SERVO_AT * s["pan_servo_gear"], part="pan_servo_gear", color=D, explode=(25, 25, 95))
     add("Yoke", YOKE * s["pan_yoke"], "pan", part="pan_yoke", explode=(25, 0, 120))
     add("Tilt bracket", TILT * s["tilt_bracket"], "tilt", part="tilt_bracket", color=C_, explode=(25, 0, 165))
-    add("Rear camera mount", s["rear_camera_mount"], part="rear_camera_mount", explode=(-60, 0, -12))
+    add("Tail panel", mounts.tail_frame() * s["tail_panel"], part="tail_panel", color="#6b7045", explode=(-70, 0, -12))
+    add("Charging plug", mounts.tail_frame() * s["charge_plug"], part="charge_plug", color=black, explode=(-95, 0, -12))
+    add("Tail bracket", mounts.tail_frame() * s["tail_bracket"], part="tail_bracket", color=D, explode=(-35, 0, -12))
+    add("Nose bracket", mounts.nose_frame() * s["nose_bracket"], part="nose_bracket", color=D, explode=(35, 0, -12))
     add("Kill switch panel", s["switch_panel"], part="switch_panel", explode=(0, -35, 45))
     add("VTX tray", s["vtx_tray"], part="vtx_tray", explode=(0, 35, 45))
     add("Receiver mast", s["receiver_mast"], part="receiver_mast", color=D, explode=(-30, -35, 45))
@@ -92,7 +98,7 @@ def items(parts=None):
                                ("Fender front left", "fender_front_left", drab, (20, 70, -10)), ("Fender front right", "fender_front_right", drab, (20, -70, -10)),
                                ("Fender rear left", "fender_rear_left", drab, (-40, 70, -10)), ("Fender rear right", "fender_rear_right", drab, (-40, -70, -10))):
         add(name, s[part], part=part, color=col, explode=e)
-    add("ToF nose mount", s["tof_nose_mount"], part="tof_nose_mount", explode=(50, 0, -10))
+    add("Nose panel", mounts.nose_frame() * s["nose_panel"], part="nose_panel", color=olive, explode=(70, 0, -12))
     for i, (x, y) in enumerate(P.TETHER_AT):
         add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=D,
             explode=(-30, 20 if y > 0 else -20, 45))

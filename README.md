@@ -51,18 +51,21 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `pan_collar` | 1 | flat | 2.2 |
 | `pan_yoke` | 1 | flat, arms up | 20.8 |
 | `tilt_bracket` | 1 | camera face on the bed | 17.2 |
-| `rear_camera_mount` | 1 | foot on the bed (upside down); supports under the camera wall | 27.2 |
-| `tof_nose_mount` | 1 | foot on the bed (upside down) | 4.1 |
+| `tail_panel` | 1 | face on the bed; supports under the curved edges | 22.0 |
+| `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
+| `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
+| `tail_bracket` | 1 | base on the bed; supports under the posts | 17.4 |
+| `nose_bracket` | 1 | base on the bed; supports under the posts | 10.7 |
 | `switch_panel` | 1 | foot on the bed | 13.3 |
-| `vtx_tray` | 1 | flat; small support under the antenna shelf | 9.3 |
+| `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.8 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
-| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 33.0 |
-| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 38.3 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 94.7 |
+| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 33.8 |
+| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 39.1 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 97.5 |
 | `fender_front_left` | 1 | flat | 20.6 |
 | `fender_front_right` | 1 | flat | 20.6 |
-| `fender_rear_left` | 1 | flat | 19.1 |
-| `fender_rear_right` | 1 | flat | 17.4 |
+| `fender_rear_left` | 1 | flat | 20.0 |
+| `fender_rear_right` | 1 | flat | 20.0 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -90,8 +93,7 @@ on 5 mm M2.5 standoffs.
 
 - Clear height between the plates is 25.1 mm. The Pi's USB sockets leave about 2.6 mm.
 - The camera ribbons go up through a 3.2 mm slit beside the Pi, inside the printed liner. `make check`
-  estimates about 232 mm for the front camera, slack included, out of 300 mm. The rear camera ribbon
-  stays between the plates: over the STM32 board to the tail, about 215 mm.
+  estimates about 232 mm for the front camera, slack included, out of 300 mm. The rear one needs about 225 mm.
 - To reach the boards, undo the four pillar screws through the holes in the interface plate and lift the
   whole deck off. Leave enough slack in the ribbons and servo leads.
 
@@ -109,15 +111,22 @@ open so dirt falls out.
 The side slots and the grille over the VTX let air through. Glue fine mesh behind them against dust. The Pi is
 now in a closed space, so run the 60 minute heat test before relying on it.
 
-## Camera and sensor in the hull
+## End panels
 
-- The rear camera and its flashlight are in one unit at the tail, the ToF sensor in one at the nose. Both hang
-  under the ends of the steel top plate on slots it already has, with their faces flush with the hull.
-- Press the inserts in from the underside, so the screws pull them into the plastic. Use washers on top.
-- Fit both units before the covers. The hull lifts off over them.
-- The rear flashlight slides in from behind and sticks out 7 mm. Pull it out to switch it on or charge it. Turn
-  the grip screw under the tail only until the light stops sliding by itself.
-- The rear camera sits about 100 mm above the floor, so wipe its lens more often.
+Two panels close the open ends of the chassis. The rear one holds the camera, the flashlight and a plugged
+charging opening; the front one holds the ToF sensor. Nothing is drilled.
+
+1. Bolt each bracket to the floor from below, through holes already there. The front ones are 4.3 mm: use washers.
+2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its two screws.
+3. Slide the rear flashlight in from behind and nip it with the grub screw from below. It sticks out 5 mm: pull it
+   out to switch it on or charge it.
+
+- The rear camera and flashlight point 10° down. That also lifts the light's inner end over the battery.
+- Rear ribbon: up through the wide slot behind the STM32 board, then between the plates to the Pi, about 225 mm.
+  ToF wires: up through the 9 mm hole in the deck, under the Pi.
+- **Charging.** Hiwonder's guides for its other robots charge this size of pack through its own 5.5 x 2.5 mm plug:
+  robot off, unplug the pack from the robot, plug in the 12.6 V charger. The opening is there to reach that plug.
+  Check your pack's label first, stay with it while it charges, and do not charge it under a house.
 
 ## Wiring
 
@@ -139,9 +148,10 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 50 | grid 24, fenders 12, tail unit 5, nose unit 2 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
-| M3 × 8 | 25 | tail unit 4 and nose unit 2 (with washers), tilt idler 1, covers to the grid 6, covers to the fenders 12 |
-| M3 × 10 | 19 | pan base 4, yoke 4, rear flashlight grip 1, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 heat-set insert, 5.5 mm | 51 | grid 24, fenders 12, end brackets 8 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
+| M3 × 8 | 23 | end brackets to the floor 4, tilt idler 1, covers to the grid 6, covers to the fenders 12 |
+| M3 × 8 grub screw | 1 | rear flashlight grip |
+| M3 × 10 | 22 | end panels 4, pan base 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |
@@ -158,8 +168,7 @@ Centre both servos electrically before fitting the horns.
 | `BED` | (220, 220) | printer bed; the interface plate is the part that needs it |
 | `SPROCKETS_FRONT` | True | which end leads: True = drive sprockets and motors at the front |
 | `GROMMET_HOLE` | 6.4 | groove diameter of the grommets used |
-| `STM_L, STM_W, STM_T` | 85.0, 56.0, 1.6 | board outline |
-| `STM_HOLES` | [(3.75, 3.75), (61.25, 3.75), (3.75, 52.25), (61.25, 52.25)] | hole centres from one corner |
+| `STM_HOLES` | [(4.0, 5.5), (61.0, 5.5), (4.0, 54.5), (61.0, 54.5)] | distance from the edges |
 | `STM_HOLE_D` | 2.8 | hole size |
 | `STM_PARTS_H` | 15.4 | tallest connector above the board |
 | `CAM_HOLE_Y` | 10.5 | half the hole spacing across the board |
@@ -190,7 +199,7 @@ Centre both servos electrically before fitting the horns.
 | `SWITCH_LEVER` | 27.0 | lever tip ahead of the panel |
 | `VTX_HOLES` | 30.5 | hole spacing (the usual size for a 36 mm board) |
 | `VTX_PILOT` | 2.5 | M3 thread-forming |
-| `ANTENNA_L, ANTENNA_D` | 60.0, 15.0 | video antenna above its socket |
+| `ANTENNA_L, ANTENNA_D` | 20.0, 17.5 | Lumenier AXII 2 head (listed 78 x 17.5 with its 45 mm cable and plug) |
 
 The chassis values come from the maker's drawing, not from the robot itself; check the four plate
 screw positions on the real top plate before printing the interface plate.

@@ -64,7 +64,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 138.5 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 129.6 |
 | `fender_front_left` | 1 | flat | 22.0 |
 | `fender_front_right` | 1 | flat | 22.0 |
 | `fender_rear_left` | 1 | flat | 22.6 |
@@ -160,8 +160,9 @@ Both lights sit with the on/off button facing up. Nothing has to come off to swi
 
 - **Front:** push a 3 mm rod straight down the funnel-shaped hole in the camera pod's roof. Keep the head level
   while you press. Dull the end of the rod so it does not cut the button.
-- **Rear:** it lies in a fairing on the aft deck, 15° down, with a window over the button for a finger. A grub
-  screw in the fairing's side holds it. It lifts off with the rear lid.
+- **Rear:** it lies inside the sloping spine of the rear hull, 15° down, with a window over the button for a
+  finger. Slide it in from behind, button up, and nip it with a grub screw through the hole in the spine's left
+  flank. To take it out, loosen the screw and push it back with a finger in the window. It lifts off with the lid.
 
 Measure from the front end of the light to the middle of its button and set `LIGHT_BUTTON`; 25.4 mm is a guess
 from "about an inch". Set `LIGHT_BUTTON_W` to the button's width.

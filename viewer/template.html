@@ -28,6 +28,12 @@ h2{font-size:14px;margin:14px 0 4px;color:var(--soft);font-weight:600}h2:first-c
 #info{position:absolute;left:12px;top:10px;pointer-events:none;text-shadow:0 1px 3px #000;max-width:75%}
 #info b{display:block}#info span{color:var(--soft)}
 #dim{position:absolute;background:#0c1116e6;border:1px solid var(--hot);border-radius:5px;padding:3px 8px;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap;font-size:14px}
+#head{position:absolute;left:12px;bottom:12px;width:min(310px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#headt{display:flex;justify-content:space-between;align-items:center}
+label.h{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;gap:8px;color:var(--soft);min-height:38px}
+label.h output{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+label.h input{width:100%}
+#gap{font-variant-numeric:tabular-nums;color:var(--soft)}#gap.close{color:#ffb56b}
 #dim[hidden]{display:none}#parts{display:none}
 @media(max-width:860px){body{grid-template-columns:minmax(0,1fr)}header,footer{grid-column:1}#parts{display:block}
  aside{display:none;position:absolute;right:0;top:0;bottom:0;width:min(290px,86vw);z-index:3}aside.open{display:block}#view{grid-row:2}}
@@ -36,13 +42,15 @@ h2{font-size:14px;margin:14px 0 4px;color:var(--soft);font-weight:600}h2:first-c
 <header><h1>Rover printed parts</h1>
 <button id="iso">Iso</button><button id="top">Top</button><button id="side">Side</button><button id="front">Front</button>
 <button id="hw" aria-pressed="true">Hardware</button><button id="meas" aria-pressed="false">Measure</button><button id="parts">Parts</button></header>
-<div id="view"><div id="info"></div><div id="dim" hidden></div></div>
+<div id="view"><div id="info"></div><div id="dim" hidden></div>
+<div id="head"><div id="headt"><b>Camera head</b><button id="center">Center</button></div>
+<label class="h" for="pan">Pan<input type="range" id="pan" step="1" value="0"><output id="pano"></output></label>
+<label class="h" for="tilt">Tilt<input type="range" id="tilt" step="1" value="0"><output id="tilto"></output></label>
+<div id="gap"></div></div></div>
 <aside id="list"></aside>
 <footer>
 <button id="sec" aria-pressed="false">Section</button><button id="xy">XY</button><button id="yz">YZ</button><button id="xz">XZ</button><button id="flip">Flip</button><button id="square">Face the cut</button>
 <label class="s" for="off">Offset<input type="range" id="off" min="-1000" max="1000" value="0"><output id="offo"></output></label>
-<label class="s" for="pan">Pan<input type="range" id="pan" step="1" value="0"><output id="pano"></output></label>
-<label class="s" for="tilt">Tilt<input type="range" id="tilt" step="1" value="0"><output id="tilto"></output></label>
 <label class="s" for="exp">Explode<input type="range" id="exp" min="0" max="100" value="0"><output id="expo"></output></label>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
@@ -112,8 +120,14 @@ function applyPose() {
     it.o.matrixWorldNeedsUpdate = true;
   }
   $('pano').textContent = `${pose.pan}°`; $('tilto').textContent = `${pose.tilt}°`; $('expo').textContent = `${pose.exp}%`;
+  const g = gapAt(pose.pan, pose.tilt); $('gap').textContent = `Nearest gap to rear hull: ${g.toFixed(0)} mm`; $('gap').className = g < 5 ? 'close' : '';
   clearDim(); draw();
 }
+function gapAt(p, t) {     // smallest of the table's four neighbours: errs on the safe side
+  const a = (p - S.panRange[0]) / 5, b = (t - S.tiltRange[0]) / 5;
+  return Math.min(...[Math.floor(b), Math.ceil(b)].flatMap(j => [Math.floor(a), Math.ceil(a)].map(i => S.gaps[j][i])));
+}
+$('center').onclick = () => { pose.pan = pose.tilt = 0; $('pan').value = $('tilt').value = 0; applyPose(); };
 for (const k of ['pan', 'tilt', 'exp']) $(k).oninput = e => { pose[k] = +e.target.value; applyPose(); };
 [$('pan').min, $('pan').max] = S.panRange; [$('tilt').min, $('tilt').max] = S.tiltRange;
 

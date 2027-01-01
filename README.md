@@ -61,7 +61,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 33.8 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 39.1 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 97.5 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 103.3 |
 | `fender_front_left` | 1 | flat | 20.6 |
 | `fender_front_right` | 1 | flat | 20.6 |
 | `fender_rear_left` | 1 | flat | 20.0 |
@@ -105,10 +105,19 @@ open so dirt falls out.
 
 1. Put 2 mm foam strip along the edges of the lower chassis plate and set the four fenders on it.
 2. Slide the two front halves in from the sides, round the pan base. The camera head stays on.
-3. Unscrew the video antenna, then lower the rear piece over the switch.
+3. Screw the fan under the roof of the rear piece, blowing down, and plug it in. Unplug the video antenna,
+   then lower the piece over the switch.
 4. Screw the covers to the grid (6 screws), then through the sides, nose and tail into the fenders (12).
 
-The side slots and the grille over the VTX let air through. Glue fine mesh behind them against dust. The Pi is
+- **Camera head clearance.** The raised front wall curves round the sweep of the camera head. The gap to the
+  flashlight's back end is at least 8.6 mm at every pan and tilt angle. A longer flashlight changes that.
+- **VTX cooling.** A 12 V, 40 x 40 x 10 mm fan pulls air in through the roof and blows it on the VTX, 9 mm below.
+  The air leaves through the slots behind the camera head, in the shoulders and in the back wall. Share the VTX's
+  battery feed so the two always run together. Start the VTX at 25 mW, and check its temperature with the covers
+  on before using more power.
+- To take a front half off, lift the rear piece first.
+
+Glue fine mesh behind the slots and the fan grille against dust. The Pi is
 now in a closed space, so run the 60 minute heat test before relying on it.
 
 ## End panels
@@ -155,7 +164,7 @@ Centre both servos electrically before fitting the horns.
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |
-| M3 × 16 + nut | 2 | pan collar, front flashlight clamp |
+| M3 × 16 + nut | 6 | VTX fan 4, pan collar, front flashlight clamp |
 | M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
 | M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
 | M2 × 6 thread-forming | 15 | cameras 8, ToF 2, servo horns 4, FPV camera 1 |

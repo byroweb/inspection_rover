@@ -7,6 +7,7 @@ from math import atan2, degrees, radians, tan
 import params as P
 import assembly
 import chassis
+import clearance
 from parts import covers, interface_plate, mocks, mounts, pan_tilt as pt
 
 fails = []
@@ -136,6 +137,11 @@ front = abs(pi_edge - ribbon_x) + ribbon_z + P.PAN_AT[0] - ribbon_x + 2 * P.PLAT
 rear = 2 * 18 + pi_edge + 104 + 75      # over the STM32, down through the wide slot at x = -104, back to the tail
 for name, need in (("front", front), ("rear", rear)):
     report(need <= P.FFC_L, f"{name} camera ribbon needs about {need:.0f} of {P.FFC_L:.0f} mm")
+
+gaps = clearance.table(items)
+least = min(min(r) for r in gaps)
+where = [(p, t) for t, r in zip(clearance.TILTS, gaps) for p, g in zip(clearance.PANS, r) if g == least][0]
+report(least >= 5, f"camera head clears the rear hull by {least:.1f} mm at worst (pan {where[0]}, tilt {where[1]})")
 
 tip = max(-i.shape.bounding_box().min.Y for i in items if i.name == "Kill switch")
 report(tip <= P.CHASSIS_W / 2, f"kill switch lever reaches {tip:.0f} mm out; the track edge is at {P.CHASSIS_W / 2:.0f}")

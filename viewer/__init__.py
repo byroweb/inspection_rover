@@ -8,6 +8,7 @@ import params as P
 from parts import pan_tilt as pt
 from parts.mocks import PT
 import assembly
+import clearance
 
 
 def _b64(kind, values):
@@ -44,7 +45,7 @@ def write(items, path: Path, tolerance=0.08, real_chassis=False):
         data = [d for d in data if d["name"] not in ("Chassis", "Tracks")] + _real_chassis()
     tilt = assembly.TILT.position
     scene = {"items": data, "pan": [*P.PAN_AT, 0], "tilt": [tilt.X, tilt.Y, tilt.Z],
-             "tiltRange": [P.TILT_MIN, P.TILT_MAX], "panRange": [-90, 90],
+             "tiltRange": [P.TILT_MIN, P.TILT_MAX], "panRange": [clearance.PANS[0], clearance.PANS[-1]], "gaps": clearance.table(items),
              "rearY": 0, "servoY": P.PAN_AT[1] + pt.C}
     html = (Path(__file__).parent / "template.html").read_text()
     path.write_text(html.replace("/*SCENE*/null", json.dumps(scene, separators=(",", ":"))))

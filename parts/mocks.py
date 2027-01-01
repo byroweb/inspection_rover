@@ -140,6 +140,15 @@ def antenna():
     return fillet(cyl(x, y, z, z + P.ANTENNA_L, P.ANTENNA_D).edges().filter_by(GeomType.CIRCLE).sort_by(Axis.Z)[-1:], 5) + cyl(x, y, 14, z, 1.8)
 
 
+def fan():
+    """40 mm fan under the rear hull's roof, blowing down on the VTX."""
+    (x, y), h, top = P.FAN_AT, P.FAN_L / 2, P.ANTENNA_SEAT - 2.4
+    b = rbox(x - h, x + h, y - h, y + h, top - P.FAN_T, top, 3) - cyl(x, y, 0, 60, P.FAN_L - 2)
+    b += cyl(x, y, top - P.FAN_T + 1, top - 1, 16)
+    b += [Pos(x, y, 0) * Rot(0, 0, a) * box(0, h - 0.5, -1, 1, top - P.FAN_T + 1, top - 3) for a in range(0, 360, 60)]
+    return b - [cyl(x + i * P.FAN_HOLES / 2, y + j * P.FAN_HOLES / 2, 0, 60, 3.4) for i in (1, -1) for j in (1, -1)]
+
+
 def receiver():
     w, l, t = P.RX
     b = box(1.5, 1.5 + t, -w / 2, w / 2, 12, 12 + l) + cyl(2.4, 0, 31, P.MAST_H, 1.6)

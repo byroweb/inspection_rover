@@ -92,6 +92,7 @@ def items(parts=None):
     add("VTX", mocks.vtx(), color="#33679b", explode=(0, 35, 65))
     add("Video antenna", mocks.antenna(), color=black, explode=(0, 35, 90))
     add("Radio receiver", mocks.receiver(), color=pcb, explode=(-10, -35, 45))
+    add("VTX fan", mocks.fan(), color=black, explode=(-60, 0, 100))
     olive, drab = "#6b7045", "#575c3a"
     for name, part, col, e in (("Hull front left", "hull_front_left", olive, (20, 70, 40)), ("Hull front right", "hull_front_right", olive, (20, -70, 40)),
                                ("Hull rear", "hull_rear", olive, (-60, 0, 130)),

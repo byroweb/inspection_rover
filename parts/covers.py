@@ -15,7 +15,9 @@ HALF_W = 95.0
 LOW, HIGH = 5.6, 38.0                      # roof over the front deck, roof over the switch and VTX
 REAR_WALL = -73.4                          # back of the high part, ahead of the rear camera mount
 BOTTOM = FENDER_Z[1] + 0.2
-PADS_F = [(0, 60), (100, 60)]              # grid screws, and their mirror images
+HEAD_R = 84.0                              # raised front wall curves round the pan axis at this radius
+CHEEK = 6.0                                # how far forward its two shoulders reach
+PADS_F = [(20, 60), (100, 60)]              # grid screws, and their mirror images
 PADS_R = [(-80, 60)]
 SIDE_X = (-8.0, 62.0, -36.0, -100.0)       # screws through the hull sides into the fenders
 END_Y = 40.0                               # and through nose and tail
@@ -53,8 +55,10 @@ def _low(grow):
 
 
 def _high(grow):
-    x0, x1 = REAR_WALL - grow, SEAM - T - 0.2 + grow
-    return Pos(x0, 0, 0) * extrude(_across(grow, True), x1 - x0, dir=(1, 0, 0)) & box(x0, x1, -200, 200, -60, 100)
+    """Raised part. Its front is scooped out round the sweep of the camera head and flashlight."""
+    x0, x1 = REAR_WALL - grow, CHEEK + grow
+    b = Pos(x0, 0, 0) * extrude(_across(grow, True), x1 - x0, dir=(1, 0, 0)) & box(x0, x1, -200, 200, -60, 100)
+    return b - cyl(*P.PAN_AT, -70, 110, 2 * (HEAD_R - grow))
 
 
 def _pad(x, y, top):
@@ -96,11 +100,14 @@ def _base():
 def make_hull_rear():
     """Deck cover over the kill switch, VTX and receiver, with the tail. Lifts straight off. Prints roof down."""
     lid = LOW + 0.2
-    b = (_low(0) & box(-200, SEAM - 0.3, -200, 200, -70, 100)) + _high(0)
+    back = box(-200, SEAM - 0.3, -200, 200, -70, 100)
+    b = (_low(0) & back) + (_high(0) & back)
     b -= _low(-T) + _high(-T)
+    # Shoulders: they stand on the front hull's roof, so that half still slides out from under them.
+    b += (_high(0) - _high(-T) - _low(0.2)) & box(SEAM - 0.4, 50, -200, 200, -1.5, 100)
     b -= box(SEAM - 10, SEAM + 1, -66.4, 66.4, LOW - T - 0.2, lid)          # front hull's tongue
-    b -= box(SEAM - T - 0.3, SEAM + 1, -(HALF_W - T), HALF_W - T, -70, lid)
-    b &= box(-200, SEAM - 0.3, -200, 200, BOTTOM, 100)
+    b -= box(SEAM - T - 0.3, SEAM + 1, -75, 75, -70, lid)
+    b &= box(-200, 50, -200, 200, BOTTOM, 100)
     pads = [_pad(x, s * y, LOW - 1) for x, y in PADS_R for s in (1, -1)]
     b += [p for p, _ in pads]
     b -= [c for _, c in pads]
@@ -109,8 +116,13 @@ def make_hull_rear():
     ax, ay = P.VTX_AT[0], P.VTX_AT[1] + 23
     b -= cyl(ax, ay, 0, 60, P.ANTENNA_D + 3)
     b -= box(-56, -44, P.MAST_Y - 2.3, P.MAST_Y + 3.8, 20, 60)               # receiver antenna
-    # Engine-deck grille over the VTX, and louvres in the sides.
-    b -= [box(x - 0.9, x + 0.9, 18, 44, 30, 60) for x in range(-66, -29, 5)]
+    # Fan grille over the VTX. The air leaves through the front scoop, the shoulders and the back wall.
+    fx, fy = P.FAN_AT
+    b -= [box(fx + k - 1.6, fx + k + 1.6, fy - 30, fy + 30, 30, 60) & cyl(fx, fy, 20, 70, P.FAN_L - 2.5) for k in range(-15, 16, 5)]
+    b -= [cyl(fx + i * P.FAN_HOLES / 2, fy + j * P.FAN_HOLES / 2, 30, 60, P.M3) for i in (1, -1) for j in (1, -1)]
+    b -= [box(REAR_WALL - 4, REAR_WALL + 4, *sorted((s * y - 1.1, s * y + 1.1)), 12, 30) for y in range(14, 50, 5) for s in (1, -1)]
+    b -= [box(CHEEK - 4, CHEEK + 4, s * y - 1.1, s * y + 1.1, 11, 27) for y in (70, 74.5) for s in (1, -1)]
+    b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 6, -1.1, 1.1, 12, 30) for a in range(20, 46, 4) for s in (1, -1)]
     b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:])
     b -= [cyl_x(TAIL - 1, TAIL + 9, s * END_Y, (BOTTOM + FENDER_Z[1] + BLOCK[1]) / 2, P.M3) for s in (1, -1)]
     return b

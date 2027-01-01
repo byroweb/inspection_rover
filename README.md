@@ -59,13 +59,13 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `switch_panel` | 1 | foot on the bed | 13.3 |
 | `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.8 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
-| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 33.8 |
-| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 39.1 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 103.3 |
-| `fender_front_left` | 1 | flat | 20.6 |
-| `fender_front_right` | 1 | flat | 20.6 |
-| `fender_rear_left` | 1 | flat | 20.0 |
-| `fender_rear_right` | 1 | flat | 20.0 |
+| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 36.3 |
+| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 41.6 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 110.9 |
+| `fender_front_left` | 1 | flat | 21.6 |
+| `fender_front_right` | 1 | flat | 21.6 |
+| `fender_rear_left` | 1 | flat | 22.0 |
+| `fender_rear_right` | 1 | flat | 22.0 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -94,28 +94,44 @@ on 5 mm M2.5 standoffs.
 - Clear height between the plates is 25.1 mm. The Pi's USB sockets leave about 2.6 mm.
 - The camera ribbons go up through a 3.2 mm slit beside the Pi, inside the printed liner. `make check`
   estimates about 232 mm for the front camera, slack included, out of 300 mm. The rear one needs about 225 mm.
-- To reach the boards, undo the four pillar screws through the holes in the interface plate and lift the
-  whole deck off. Leave enough slack in the ribbons and servo leads.
+- To take a board out, lift the whole deck: see Taking it apart.
 
 ## Covers
 
-Dust covers in the rounded shape of an M4 Sherman hull. Two front halves, one rear piece and four fenders
+Dust covers in the rounded shape of an M4 Sherman hull. Two front halves, one rear lid and four fenders
 close the electronics bay, the deck and the space over the tracks. The track sides, front and rear stay
 open so dirt falls out.
 
-1. Put 2 mm foam strip along the edges of the lower chassis plate and set the four fenders on it.
-2. Slide the two front halves in from the sides, round the pan base. The camera head stays on.
-3. Screw the fan under the roof of the rear piece, blowing down, and plug it in. Unplug the video antenna,
-   then lower the piece over the switch.
-4. Screw the covers to the grid (6 screws), then through the sides, nose and tail into the fenders (12).
+The covers come apart as three pieces: a rear lid and two side units.
+
+1. On the bench, build each side unit: front hull half, front fender and rear fender. Two screws join the fenders
+   and three hold the hull half to its fender. They stay together from then on.
+2. Put 2 mm foam strip along the edges of the lower chassis plate. Slide each side unit in from the side, round
+   the pan base, and put in its two deck screws.
+3. Screw the fan under the roof of the lid, blowing down, and plug it in. Lower the lid over the antenna and the
+   switch. Two screws go in from above and one from each side.
+
+### Taking it apart
+
+All cover screws are M3 and take the same 2.5 mm hex key if you buy cap heads.
+
+| To reach | Take off | Screws |
+| --- | --- | --- |
+| VTX, fan, receiver, kill switch, fuse | lid, straight up; unplug the fan | 4 |
+| The sides of the Pi and STM32 board, their plugs | lid, then the side unit, straight out | 4 + 2 a side |
+| Rear camera, rear flashlight | tail panel | 2 |
+| ToF sensor | nose panel | 2 |
+| A whole board | all covers, the pan base, then four deck screws; lift the deck | 8 + 4 + 4 |
+
+The camera head stays on for everything but the last row: one deck screw sits under the pan base. Leave slack in
+the ribbons and servo leads, and put a plug in every lead that crosses from deck to chassis.
 
 - **Camera head clearance.** The raised front wall curves round the sweep of the camera head. The gap to the
-  flashlight's back end is at least 8.6 mm at every pan and tilt angle. A longer flashlight changes that.
+  flashlight's back end is at least 7 mm at every pan and tilt angle. A longer flashlight changes that.
 - **VTX cooling.** A 12 V, 40 x 40 x 10 mm fan pulls air in through the roof and blows it on the VTX, 9 mm below.
   The air leaves through the slots behind the camera head, in the shoulders and in the back wall. Share the VTX's
   battery feed so the two always run together. Start the VTX at 25 mW, and check its temperature with the covers
   on before using more power.
-- To take a front half off, lift the rear piece first.
 
 Glue fine mesh behind the slots and the fan grille against dust. The Pi is
 now in a closed space, so run the 60 minute heat test before relying on it.
@@ -158,9 +174,9 @@ Centre both servos electrically before fitting the horns.
 | Item | Count | Where |
 | --- | --- | --- |
 | M3 heat-set insert, 5.5 mm | 51 | grid 24, fenders 12, end brackets 8 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
-| M3 × 8 | 23 | end brackets to the floor 4, tilt idler 1, covers to the grid 6, covers to the fenders 12 |
+| M3 × 8 | 19 | end brackets to the floor 4, tilt idler 1, covers to the grid 6, covers to the fenders 8 |
 | M3 × 8 grub screw | 1 | rear flashlight grip |
-| M3 × 10 | 22 | end panels 4, pan base 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 × 10 | 26 | fender joints 4, end panels 4, pan base 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |

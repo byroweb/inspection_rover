@@ -15,12 +15,15 @@ HALF_W = 95.0
 LOW, HIGH = 5.6, 38.0                      # roof over the front deck, roof over the switch and VTX
 REAR_WALL = -73.4                          # back of the high part, ahead of the rear camera mount
 BOTTOM = FENDER_Z[1] + 0.2
-HEAD_R = 84.0                              # raised front wall curves round the pan axis at this radius
-CHEEK = 6.0                                # how far forward its two shoulders reach
+HEAD_R = 70.5                              # raised front wall bends round the pan axis: radius at its foot
+CHEEK = 11.0                               # how far forward the foot of its two shoulders reaches
+LEAN = 0.42                                # and how much it leans back: mm per mm of height
+ROUND = 8.0                                # its rounded top edge
 PADS_F = [(20, 60), (100, 60)]              # grid screws, and their mirror images
 PADS_R = [(-80, 60)]
 SIDE_X = (-8.0, 62.0, -36.0, -100.0)       # screws through the hull sides into the fenders
 END_Y = 40.0                               # and through nose and tail
+JOINT_Y = (60.0, 75.0)                     # screws that join front and rear fender into one side unit
 BLOCK = (10.0, 11.0)                       # fender screw block: width, height
 
 
@@ -32,14 +35,15 @@ def _plan(grow):
 
 
 def _across(grow, high):
-    """Cross-section: upright at the track, then the rounded cast-hull shoulder."""
+    """Cross-section: upright at the track, then one smooth cast-hull curve up to the roof."""
     w, top = HALF_W + grow, (HIGH if high else LOW) + grow
-    if high:
-        pts = [(w, -60), (w, -12), (w - 1.5, -2), (w - 5, 9), (w - 10.5, 20), (w - 17, 29), (w - 24, 35), (w - 33, top)]
-    else:
-        pts = [(w, -60), (w, -12), (w - 1.5, -5), (w - 5, 0.5), (w - 10.5, 4), (w - 18, top)]
-    pts = [(y, z) for y, z in pts]
-    return make_face(Polyline(*[(0, y, z) for y, z in pts], *[(0, -y, z) for y, z in reversed(pts)], close=True))
+    a, b = (w, -12), ((w - 33, top) if high else (w - 20, top))
+    k = (0.62, 0.62)                               # roundness: 0.55 is an ellipse, 1 a corner
+    c = [(a[0], a[1]), (a[0], a[1] + k[0] * (b[1] - a[1])), (b[0] + k[1] * (a[0] - b[0]), b[1]), b]
+    right = Bezier(*[(0, y, z) for y, z in c])
+    left = Bezier(*[(0, -y, z) for y, z in reversed(c)])
+    rest = Polyline((0, -a[0], a[1]), (0, -a[0], -60), (0, a[0], -60), (0, a[0], a[1]))
+    return make_face([right, Line((0, *b), (0, -b[0], b[1])), left, *rest.edges()])
 
 
 def _along(grow):
@@ -55,10 +59,20 @@ def _low(grow):
 
 
 def _high(grow):
-    """Raised part. Its front is scooped out round the sweep of the camera head and flashlight."""
-    x0, x1 = REAR_WALL - grow, CHEEK + grow
-    b = Pos(x0, 0, 0) * extrude(_across(grow, True), x1 - x0, dir=(1, 0, 0)) & box(x0, x1, -200, 200, -60, 100)
-    return b - cyl(*P.PAN_AT, -70, 110, 2 * (HEAD_R - grow))
+    """Raised part. Its front leans back like a cast glacis and bends round the sweep of the camera
+    head and flashlight; the edges are rounded over."""
+    x0, top, g = REAR_WALL - grow, HIGH + grow, grow * (1 + LEAN ** 2) ** 0.5
+    face = lambda z: CHEEK + g - LEAN * (z - LOW)
+    b = Pos(x0 - 1, 0, 0) * extrude(_across(grow, True), 200, dir=(1, 0, 0))
+    b &= extrude(make_face(Polyline((x0, 0, -60), (x0, 0, top + 9), (face(top + 9), 0, top + 9), (face(-60), 0, -60), close=True)), 200, dir=(0, 1, 0), both=True)
+    r = lambda z: HEAD_R - g + LEAN * (z - LOW)
+    b -= Pos(*P.PAN_AT, -40) * Cone(r(-40), r(60), 100, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    horns = [e for e in b.edges() if e.geom_type not in (GeomType.LINE, GeomType.CIRCLE) and e.bounding_box().size.Z > 60]
+    b = fillet(horns, 1.5 * ROUND + grow)
+    at = lambda e, x: abs(e.center().X - x) < 0.01 and abs(e.center().Z - top) < 0.01
+    b = fillet([e for e in b.edges() if at(e, x0)], ROUND - 3 + grow)
+    roof = b.faces().filter_by(Axis.Z).sort_by(Axis.Z)[-1]
+    return fillet([e for e in roof.edges() if e.center().X > SEAM - 30 and not (e.geom_type == GeomType.LINE and abs(e.tangent_at(0.5).X) > 0.9)], ROUND + grow)
 
 
 def _pad(x, y, top):
@@ -121,10 +135,9 @@ def make_hull_rear():
     b -= [box(fx + k - 1.6, fx + k + 1.6, fy - 30, fy + 30, 30, 60) & cyl(fx, fy, 20, 70, P.FAN_L - 2.5) for k in range(-15, 16, 5)]
     b -= [cyl(fx + i * P.FAN_HOLES / 2, fy + j * P.FAN_HOLES / 2, 30, 60, P.M3) for i in (1, -1) for j in (1, -1)]
     b -= [box(REAR_WALL - 4, REAR_WALL + 4, *sorted((s * y - 1.1, s * y + 1.1)), 12, 30) for y in range(14, 50, 5) for s in (1, -1)]
-    b -= [box(CHEEK - 4, CHEEK + 4, s * y - 1.1, s * y + 1.1, 11, 27) for y in (70, 74.5) for s in (1, -1)]
-    b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 6, -1.1, 1.1, 12, 30) for a in range(20, 46, 4) for s in (1, -1)]
-    b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:])
-    b -= [cyl_x(TAIL - 1, TAIL + 9, s * END_Y, (BOTTOM + FENDER_Z[1] + BLOCK[1]) / 2, P.M3) for s in (1, -1)]
+    b -= [box(CHEEK - 20, CHEEK + 4, s * y - 1.1, s * y + 1.1, 12, 24) for y in (70, 74.5) for s in (1, -1)]
+    b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 22, -1.1, 1.1, 12, 27) for a in range(12, 45, 4) for s in (1, -1)]
+    b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:3])
     return b
 
 
@@ -141,9 +154,18 @@ def make_fender(front, side):
     for x in (SIDE_X[:2] if front else SIDE_X[2:]):
         y = HALF_W - g
         b += box(x - w, x + w, y - 9, y, z1 - 1, z1 + h)
-        b -= cyl_y(x, y - P.M3_INSERT_HOLE, y + 1, zm, P.M3_INSERT_D)
+        if x != SIDE_X[3]:                        # that one only guides the lid
+            b -= cyl_y(x, y - P.M3_INSERT_HOLE, y + 1, zm, P.M3_INSERT_D)
     s = 1 if front else -1
     xe = NOSE - g if front else TAIL + g
     b += box(*sorted((xe, xe - s * 9)), END_Y - w, END_Y + w, z1 - 1, z1 + h)
-    b -= cyl_x(*sorted((xe - s * P.M3_INSERT_HOLE, xe + s)), END_Y, zm, P.M3_INSERT_D)
+    if front:
+        b -= cyl_x(xe - P.M3_INSERT_HOLE, xe + 1, END_Y, zm, P.M3_INSERT_D)
+    for y in JOINT_Y:
+        if front:
+            b += box(x0, x0 + 5, y - w, y + w, z1 - 1, z1 + h)
+            b -= cyl_x(x0 - 1, x0 + 6, y, zm, P.M3)
+        else:
+            b += box(x1 - 9, x1, y - w, y + w, z1 - 1, z1 + h)
+            b -= cyl_x(x1 - P.M3_INSERT_HOLE, x1 + 1, y, zm, P.M3_INSERT_D)
     return b if side > 0 else mirror(b, Plane.XZ)

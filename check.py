@@ -143,6 +143,32 @@ least = min(min(r) for r in gaps)
 where = [(p, t) for t, r in zip(clearance.TILTS, gaps) for p, g in zip(clearance.PANS, r) if g == least][0]
 report(least >= 5, f"camera head clears the rear hull by {least:.1f} mm at worst (pan {where[0]}, tilt {where[1]})")
 
+# Taking the covers off: the lid goes straight up, then each side unit straight out.
+def hits(moving, still, way, steps):
+    bad = set()
+    for d in steps:
+        for m in moving:
+            a = assembly.Pos(*(d * w for w in way)) * m.shape
+            A = a.bounding_box()
+            for s in still:
+                B = s.shape.bounding_box()
+                if any(getattr(A.min, k) > getattr(B.max, k) or getattr(B.min, k) > getattr(A.max, k) for k in "XYZ"):
+                    continue
+                r = a & s.shape
+                if r and sum(x.volume for x in r.solids()) > 0.5:
+                    bad.add(f"{m.name} / {s.name} at {d} mm")
+    return sorted(bad)
+
+
+lid = [i for i in items if i.name in ("Hull rear", "VTX fan")]
+rest = [i for i in items if i not in lid]
+bad = hits(lid, rest, (0, 0, 1), (2, 6, 12, 20, 30, 45, 60))
+report(not bad, "rear lid lifts straight off, antenna and switch in place" + (": " + "; ".join(bad) if bad else ""))
+for side, s in (("left", 1), ("right", -1)):
+    unit = [i for i in items if i.name in (f"Hull front {side}", f"Fender front {side}", f"Fender rear {side}")]
+    bad = hits(unit, [i for i in rest if i not in unit], (0, s, 0), (2, 6, 12, 20, 35, 60, 90))
+    report(not bad, f"{side} side unit slides straight out, camera head in place" + (": " + "; ".join(bad) if bad else ""))
+
 tip = max(-i.shape.bounding_box().min.Y for i in items if i.name == "Kill switch")
 report(tip <= P.CHASSIS_W / 2, f"kill switch lever reaches {tip:.0f} mm out; the track edge is at {P.CHASSIS_W / 2:.0f}")
 
@@ -172,6 +198,12 @@ drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS],
 for name, spots in drive.items():
     blocked = [xy for *xy, z in spots if (r := parts[name] & mocks.cyl(*xy, z, z + 120, 6.0)) and sum(s.volume for s in r.solids()) > 0.01]
     report(not blocked, f"{name}: driver reaches all {len(spots)} grid screws" + (f", not {blocked}" if blocked else ""))
+
+deck = [i for i in items if i.group == "fixed" and i.name not in ("Chassis", "VTX fan") and not i.name.startswith(("Hull", "Fender", "Raspberry", "STM32"))]
+for x, y in chassis.heads():
+    tool = mocks.cyl(x, y, -5, 60, 6.0)
+    over = [i.name for i in deck if (r := tool & i.shape) and sum(s.volume for s in r.solids()) > 0.01]
+    print(f"note  deck screw at ({x:.0f}, {y:.0f}): " + ("covered by " + ", ".join(over) if over else "reached from above"))
 
 fixed_top = max(i.shape.bounding_box().max.Z for i in items if i.group == "fixed") - floor
 report(fixed_top <= P.MAX_HEIGHT, f"tallest fixed part: {fixed_top:.0f} mm")

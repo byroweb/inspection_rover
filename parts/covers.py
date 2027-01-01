@@ -180,13 +180,12 @@ def make_hull_rear():
     ax, ay = P.VTX_AT[0], P.VTX_AT[1] + 23
     b -= cyl(ax, ay, 0, 60, P.ANTENNA_D + 3)
     b -= box(-56, -44, P.MAST_Y - 2.3, P.MAST_Y + 3.8, 20, 60)               # receiver antenna
-    # Fan grille over the VTX. The air leaves through the front scoop, the shoulders and the back wall.
+    # Fan grille over the VTX. The air leaves through the scoops and the side vents.
     fx, fy = P.FAN_AT
     b -= [box(fx + k - 1.6, fx + k + 1.6, fy - 30, fy + 30, 30, 60) & cyl(fx, fy, 20, 70, P.FAN_L - 2.5) for k in range(-15, 16, 5)]
     b -= [cyl(fx + i * P.FAN_HOLES / 2, fy + j * P.FAN_HOLES / 2, 30, 60, P.M3) for i in (1, -1) for j in (1, -1)]
     eye = EYE_Y - SPINE                                                      # and the same slots round the tether eyes
     b -= [Pos(REAR_WALL - eye, s * EYE_Y, 0) * Rot(0, 0, s * -a) * box(eye - 5, eye + 12, -1.1, 1.1, 12, 27) for a in range(4, 68, 9) for s in (1, -1)]
-    b -= [box(CHEEK - 20, CHEEK + 4, s * y - 1.1, s * y + 1.1, 12, 24) for y in (70, 74.5) for s in (1, -1)]
     b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 22, -1.1, 1.1, 12, 27) for a in range(12, 45, 4) for s in (1, -1)]
     b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:3])
     return b

@@ -64,7 +64,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 129.6 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 129.8 |
 | `fender_front_left` | 1 | flat | 22.0 |
 | `fender_front_right` | 1 | flat | 22.0 |
 | `fender_rear_left` | 1 | flat | 22.6 |
@@ -132,7 +132,7 @@ the ribbons and servo leads, and put a plug in every lead that crosses from deck
 - **Camera head clearance.** The raised front wall curves round the sweep of the camera head. The gap to the
   flashlight's back end is at least 6.5 mm at every pan and tilt angle. A longer flashlight changes that.
 - **VTX cooling.** A 12 V, 40 x 40 x 10 mm fan pulls air in through the roof and blows it on the VTX, 9 mm below.
-  The air leaves through the slots behind the camera head, in the shoulders and in the back wall. Share the VTX's
+  The air leaves through the slots behind the camera head, round the tether eyes and low in the sides. Share the VTX's
   battery feed so the two always run together. Start the VTX at 25 mW, and check its temperature with the covers
   on before using more power.
 

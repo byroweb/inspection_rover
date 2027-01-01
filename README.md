@@ -43,7 +43,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 
 | Part | Print | On the bed | cm³ each |
 | --- | --- | --- | --- |
-| `interface_plate` | 1 | underside on the bed | 124.7 |
+| `interface_plate` | 1 | underside on the bed | 129.0 |
 | `ribbon_liner` | 1 | flange on the bed | 0.9 |
 | `pan_base` | 1 | deck on the bed (upside down) | 34.8 |
 | `pan_shaft` | 1 | gear on the bed, tube up; 0.12-0.16 mm layers | 14.0 |
@@ -51,11 +51,18 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `pan_collar` | 1 | flat | 2.2 |
 | `pan_yoke` | 1 | flat, arms up | 20.8 |
 | `tilt_bracket` | 1 | camera face on the bed | 17.2 |
-| `rear_camera_mount` | 1 | foot on the bed; supports under the hood only | 28.5 |
-| `tof_nose_mount` | 1 | top face on the bed (upside down) | 15.7 |
-| `switch_panel` | 1 | foot on the bed | 13.7 |
-| `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.2 |
+| `rear_camera_mount` | 1 | foot on the bed; supports under the hood only | 29.5 |
+| `tof_nose_mount` | 1 | top face on the bed (upside down) | 15.9 |
+| `switch_panel` | 1 | foot on the bed | 13.3 |
+| `vtx_tray` | 1 | flat; small support under the antenna shelf | 9.3 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
+| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 31.4 |
+| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 36.7 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 90.5 |
+| `fender_front_left` | 1 | flat | 20.6 |
+| `fender_front_right` | 1 | flat | 20.6 |
+| `fender_rear_left` | 1 | flat | 20.0 |
+| `fender_rear_right` | 1 | flat | 20.0 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -67,11 +74,12 @@ The middle of the plate is free for them.
 
 ## Power and radio on the plate
 
-- The kill switch is on the robot's right side, inside the track width. Wire it after the fuse and before
+- The kill switch sits in a recess on the robot's right side, inside the track width. Wire it after the fuse and before
   the STM32 and VTX split, so it cuts everything.
 - The VTX stands 6 mm off its tray for air. Keep the top of its antenna under 79 mm above the socket for
   the 230 mm height limit, or use a folding one.
-- The receiver and its antenna zip-tie to the mast on the other side from the VTX.
+- The receiver zip-ties to the mast under the rear cover, one antenna upright through the
+  slot in the roof. Tape the second one level under the roof, so the two sit 90° apart (not modelled).
 
 ## Boards on the chassis
 
@@ -85,6 +93,24 @@ on 5 mm M2.5 standoffs.
   estimates about 232 mm for the front camera, slack included, and 180 mm for the rear, out of 300 mm.
 - To reach the boards, undo the four pillar screws through the holes in the interface plate and lift the
   whole deck off. Leave enough slack in the ribbons and servo leads.
+
+## Covers
+
+Dust covers in the rounded shape of an M4 Sherman hull. Two front halves, one rear piece and four fenders
+close the electronics bay, the deck and the space over the tracks. The track sides, front and rear stay
+open so dirt falls out.
+
+1. Put 2 mm foam strip along the edges of the lower chassis plate and set the four fenders on it.
+2. Slide the two front halves in from the sides, round the pan base. The camera head stays on.
+3. Take out the rear flashlight and unscrew the video antenna, then lower the rear piece over the switch.
+4. Screw the covers to the grid (6 screws), then through the sides, nose and tail into the fenders (12).
+
+The side slots and the grille over the VTX let air through. Glue fine mesh behind them against dust. The Pi is
+now in a closed space, so run the 60 minute heat test before relying on it.
+
+## Wiring
+
+`docs/wiring.html` has the receiver connection and the whole-robot diagram.
 
 ## How the head goes together
 
@@ -102,8 +128,8 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 31 | grid 24 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
-| M3 × 8 | 1 | tilt idler |
+| M3 heat-set insert, 5.5 mm | 49 | grid 30, fenders 12 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
+| M3 × 8 | 19 | tilt idler 1, covers to the grid 6, covers to the fenders 12 |
 | M3 × 10 | 24 | pan base 4, yoke 4, rear mount 4, ToF mount 2, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
@@ -149,12 +175,11 @@ Centre both servos electrically before fitting the horns.
 | `LIGHT_L` | 76.2 | LIGHT_L |
 | `LIGHT_HEAD_D` | 19.05 | LIGHT_HEAD_D |
 | `SWITCH_HOLE` | 12.2 | toggle switch bushing, 12 mm thread |
-| `SWITCH_BODY` | (15.0, 29.0, 30.0) | width, height, depth behind the panel with terminals |
+| `SWITCH_BODY` | (15.0, 28.5, 30.0) | width, height, depth behind the panel with terminals |
 | `SWITCH_LEVER` | 27.0 | lever tip ahead of the panel |
 | `VTX_HOLES` | 30.5 | hole spacing (the usual size for a 36 mm board) |
 | `VTX_PILOT` | 2.5 | M3 thread-forming |
 | `ANTENNA_L, ANTENNA_D` | 60.0, 15.0 | video antenna above its socket |
-| `RX` | (11.0, 19.0, 4.0) | ELRS nano receiver |
 
 The chassis values come from the maker's drawing, not from the robot itself; check the four plate
 screw positions on the real top plate before printing the interface plate.

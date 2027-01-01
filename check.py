@@ -7,7 +7,7 @@ from math import atan2, degrees
 import params as P
 import assembly
 import chassis
-from parts import interface_plate, mocks, mounts, pan_tilt as pt
+from parts import covers, interface_plate, mocks, mounts, pan_tilt as pt
 
 fails = []
 
@@ -36,8 +36,9 @@ if share is None:
     report(True, f"interface plate has {len(interface_plate.bosses())} bosses left of {P.GRID_NX * P.GRID_NY}")
 
 
-used = [(P.PAN_AT[0] + x, P.PAN_AT[1] + y) for x, y in pt.COLUMNS] + P.SWITCH_SCREWS + P.VTX_SCREWS + [(-80, -60), (-80, -40)]
+used = [(P.PAN_AT[0] + x, P.PAN_AT[1] + y) for x, y in pt.COLUMNS] + P.SWITCH_SCREWS + P.VTX_SCREWS + [(-60, -20), (-40, -20)]
 used += [(x, y) for x in (-100, -80) for y in (-20, 20)] + [(100, -40), (100, 40)]
+used += [(x, s * y) for x, y in covers.PADS_F + covers.PADS_R for s in (1, -1)]
 if share is None:
     gone = [p for p in used if p not in interface_plate.bosses()]
     report(not gone, f"all {len(used)} part screws have a boss under them" + (f", not {gone}" if gone else ""))
@@ -140,6 +141,9 @@ for name, need in (("front", front), ("rear", rear)):
 tip = max(-i.shape.bounding_box().min.Y for i in items if i.name == "Kill switch")
 report(tip <= P.CHASSIS_W / 2, f"kill switch lever reaches {tip:.0f} mm out; the track edge is at {P.CHASSIS_W / 2:.0f}")
 
+gap = covers.FENDER_Z[0] - (chassis.TRACK_TOP - P.PLATE_H)
+report(gap >= 5, f"fenders clear the top of the tracks by {gap:.1f} mm")
+
 wide = max(max(abs(i.shape.bounding_box().min.Y), i.shape.bounding_box().max.Y) for i in items if i.printed) * 2
 report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CHASSIS_W:.0f})")
 
@@ -161,7 +165,8 @@ drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS], "tof_nose_mount": [(1
          "rear_camera_mount": [(x, y, 5.2) for x in (-100, -80) for y in (-20, 20)],
          "switch_panel": [(x, y, 4.2) for x, y in P.SWITCH_SCREWS],
          "vtx_tray": [(x, y, 4.2) for x, y in P.VTX_SCREWS],
-         "receiver_mast": [(-80, y, 4.2) for y in (-60, -40)],
+         "receiver_mast": [(x, -20, 4.2) for x in (-60, -40)],
+         "hull_rear": [(-80, y, 2.7) for y in (-60, 60)],
          "tether_eyelet": [(0, s * 10, 5.2) for s in (1, -1)]}
 for name, spots in drive.items():
     blocked = [xy for *xy, z in spots if (r := parts[name] & mocks.cyl(*xy, z, z + 120, 6.0)) and sum(s.volume for s in r.solids()) > 0.01]

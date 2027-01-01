@@ -51,7 +51,7 @@ PASS = [(-12, -2, -20, 20),        # camera ribbons, up from the Pi, through the
         (29, 43, -58, -30),        # front sensor leads
         (29, 72, -10, 10),         # room for the ribbon to turn up into the pan shaft
         (41, 68, 33.5, 50.5)]      # bottom of the pan servo
-VENTS = (-90, 50, 30)              # air for the boards, and ways up for cables: x range and y half range of the openings between bosses
+VENTS = (-50, 50, 30)              # air for the boards, and ways up for cables: x range and y half range of the openings between bosses
 TETHER_AT = [(-100, 50), (-100, -50)]  # eyelet centres; their bosses take through bolts and nuts
 
 # ---------------------------------------------------------------- 2 boards on the chassis lower plate
@@ -113,7 +113,7 @@ TILT_AXIS = 24.5      # above the yoke's underside
 
 # ---------------------------------------------------------------- 5 rear camera
 REAR_X = -92.0        # front of the camera wall, plate frame
-REAR_LENS_Z = 42.0
+REAR_LENS_Z = 47.0
 REAR_PITCH = 10.0     # degrees down: 0, 10 or 20
 REAR_HOOD = 6.0
 
@@ -124,7 +124,7 @@ TOF_SENSOR = (0.0, 0.0)  # MEASURE sensor centre from the board centre
 TOF_FOV = 63.0        # diagonal cone, degrees
 TOF_PITCH = 12.0      # degrees down
 TOF_DROP = 26.0       # sensor below the boss plane
-TOF_GAP = 3.0         # bracket ahead of the chassis nose
+TOF_GAP = 4.0         # bracket ahead of the chassis nose
 
 # ---------------------------------------------------------------- 10 flashlights: Coast KL45R (3.0 x 0.75 in listed)
 LIGHT_D = 19.05       # MEASURE body where the clamp grips
@@ -137,10 +137,10 @@ LIGHT_REAR = 14.0     # rear light: its front end ahead of the camera wall
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate
 SWITCH_HOLE = 12.2    # MEASURE toggle switch bushing, 12 mm thread
-SWITCH_BODY = (15.0, 29.0, 30.0)  # MEASURE width, height, depth behind the panel with terminals
+SWITCH_BODY = (15.0, 28.5, 30.0)  # MEASURE width, height, depth behind the panel with terminals
 SWITCH_LEVER = 27.0   # MEASURE lever tip ahead of the panel
-SWITCH_Z = 21.0
-SWITCH_FACE_Y = -50.0
+SWITCH_Z = 20.5
+SWITCH_FACE_Y = -64.0    # the lever comes out through the side of the rear hull
 SWITCH_SCREWS = [(-60, -60), (-40, -60), (-60, -40), (-40, -40)]
 VTX_L, VTX_H = 36.0, 7.0  # FXT ARES, listed 36 x 36 x 7
 VTX_HOLES = 30.5      # MEASURE hole spacing (the usual size for a 36 mm board)
@@ -150,8 +150,9 @@ VTX_AT = (-50.0, 40.0)
 VTX_SCREWS = [(-40, 60), (-60, 60), (-40, 40), (-60, 40)]
 SMA_HOLE, SMA_Z = 6.5, 24.0
 ANTENNA_L, ANTENNA_D = 60.0, 15.0  # MEASURE video antenna above its socket
-RX = (11.0, 19.0, 4.0)  # MEASURE ELRS nano receiver
+RX = (11.0, 16.0, 5.4)  # FrSky R-XSR, listed 16 x 11 x 5.4
 MAST_H = 70.0
+MAST_Y = -20.0
 FFC_L = 300.0         # camera ribbon length
 FFC_LOOP = 40.0       # slack kept at the moving head
 

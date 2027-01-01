@@ -15,11 +15,11 @@ def cyl(x, y, z0, z1, d):
 
 
 def cyl_x(x0, x1, y, z, d):
-    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(d / 2, x1 - x0)
+    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(d / 2, abs(x1 - x0))
 
 
 def cyl_y(x, y0, y1, z, d):
-    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(d / 2, y1 - y0)
+    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(d / 2, abs(y1 - y0))
 
 
 def rbox(x0, x1, y0, y1, z0, z1, r):

@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from build123d import *  # noqa: F401,F403
 import params as P
-from parts import interface_plate, mocks, mounts, pan_tilt as pt, power_radio as pr
+from parts import covers, interface_plate, mocks, mounts, pan_tilt as pt, power_radio as pr
 
 
 @dataclass
@@ -34,6 +34,13 @@ PRINTED = {
     "switch_panel": (pr.make_switch_panel, Rot(), 1, "foot on the bed"),
     "vtx_tray": (pr.make_vtx_tray, Rot(), 1, "flat; small support under the antenna shelf"),
     "receiver_mast": (pr.make_receiver_mast, Rot(), 1, "foot on the bed"),
+    "hull_front_left": (lambda: covers.make_hull_front(1), Rot(180, 0, 0), 1, "roof on the bed; supports under the sloped edges"),
+    "hull_front_right": (lambda: covers.make_hull_front(-1), Rot(180, 0, 0), 1, "roof on the bed; supports under the sloped edges"),
+    "hull_rear": (covers.make_hull_rear, Rot(180, 0, 0), 1, "roof on the bed; supports under the low tail deck"),
+    "fender_front_left": (lambda: covers.make_fender(True, 1), Rot(), 1, "flat"),
+    "fender_front_right": (lambda: covers.make_fender(True, -1), Rot(), 1, "flat"),
+    "fender_rear_left": (lambda: covers.make_fender(False, 1), Rot(), 1, "flat"),
+    "fender_rear_right": (lambda: covers.make_fender(False, -1), Rot(), 1, "flat"),
     "ribbon_clamp": (pt.make_ribbon_clamp, Rot(), 6, "flat; two per clamping point"),
     "tether_eyelet": (mounts.make_eyelet, Rot(), 2, "foot on the bed, 100 % infill"),
 }
@@ -79,6 +86,12 @@ def items(parts=None):
     add("VTX", mocks.vtx(), color="#33679b", explode=(0, 35, 65))
     add("Video antenna", mocks.antenna(), color=black, explode=(0, 35, 90))
     add("Radio receiver", mocks.receiver(), color=pcb, explode=(-10, -35, 45))
+    olive, drab = "#6b7045", "#575c3a"
+    for name, part, col, e in (("Hull front left", "hull_front_left", olive, (20, 70, 40)), ("Hull front right", "hull_front_right", olive, (20, -70, 40)),
+                               ("Hull rear", "hull_rear", olive, (-60, 0, 130)),
+                               ("Fender front left", "fender_front_left", drab, (20, 70, -10)), ("Fender front right", "fender_front_right", drab, (20, -70, -10)),
+                               ("Fender rear left", "fender_rear_left", drab, (-40, 70, -10)), ("Fender rear right", "fender_rear_right", drab, (-40, -70, -10))):
+        add(name, s[part], part=part, color=col, explode=e)
     add("ToF nose mount", s["tof_nose_mount"], part="tof_nose_mount", explode=(45, 0, 40))
     for i, (x, y) in enumerate(P.TETHER_AT):
         add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=D,

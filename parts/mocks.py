@@ -129,4 +129,5 @@ def antenna():
 
 def receiver():
     w, l, t = P.RX
-    return box(-78.5, -78.5 + t, -50 - w / 2, -50 + w / 2, 12, 12 + l) + cyl(-77.6, -50, 31, P.MAST_H, 1.6)
+    b = box(1.5, 1.5 + t, -w / 2, w / 2, 12, 12 + l) + cyl(2.4, 0, 31, P.MAST_H, 1.6)
+    return Pos(-50, P.MAST_Y, 0) * Rot(0, 0, 90) * b

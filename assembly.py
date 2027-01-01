@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 from build123d import *  # noqa: F401,F403
 import params as P
-from parts import interface_plate, mocks, mounts, pan_tilt as pt
+from parts import interface_plate, mocks, mounts, pan_tilt as pt, power_radio as pr
 
 
 @dataclass
@@ -31,6 +31,9 @@ PRINTED = {
     "tilt_bracket": (pt.make_tilt_bracket, Rot(0, 90, 0), 1, "camera face on the bed"),
     "rear_camera_mount": (mounts.make_rear_mount, Rot(), 1, "foot on the bed; supports under the hood only"),
     "tof_nose_mount": (mounts.make_tof_mount, Rot(180, 0, 0), 1, "top face on the bed (upside down)"),
+    "switch_panel": (pr.make_switch_panel, Rot(), 1, "foot on the bed"),
+    "vtx_tray": (pr.make_vtx_tray, Rot(), 1, "flat; small support under the antenna shelf"),
+    "receiver_mast": (pr.make_receiver_mast, Rot(), 1, "foot on the bed"),
     "ribbon_clamp": (pt.make_ribbon_clamp, Rot(), 6, "flat; two per clamping point"),
     "tether_eyelet": (mounts.make_eyelet, Rot(), 2, "foot on the bed, 100 % infill"),
 }
@@ -69,6 +72,13 @@ def items(parts=None):
     add("Yoke", YOKE * s["pan_yoke"], "pan", part="pan_yoke", explode=(25, 0, 120))
     add("Tilt bracket", TILT * s["tilt_bracket"], "tilt", part="tilt_bracket", color=C_, explode=(25, 0, 165))
     add("Rear camera mount", s["rear_camera_mount"], part="rear_camera_mount", explode=(-30, 0, 55))
+    add("Kill switch panel", s["switch_panel"], part="switch_panel", explode=(0, -35, 45))
+    add("VTX tray", s["vtx_tray"], part="vtx_tray", explode=(0, 35, 45))
+    add("Receiver mast", s["receiver_mast"], part="receiver_mast", color=D, explode=(-30, -35, 45))
+    add("Kill switch", mocks.switch(), color="#8a2f2f", explode=(0, -60, 45))
+    add("VTX", mocks.vtx(), color="#33679b", explode=(0, 35, 65))
+    add("Video antenna", mocks.antenna(), color=black, explode=(0, 35, 90))
+    add("Radio receiver", mocks.receiver(), color=pcb, explode=(-10, -35, 45))
     add("ToF nose mount", s["tof_nose_mount"], part="tof_nose_mount", explode=(45, 0, 40))
     for i, (x, y) in enumerate(P.TETHER_AT):
         add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=D,

@@ -63,8 +63,8 @@ def make_liner():
     x0, x1, y0, y1 = P.PASS[0]
     h, xm = P.PLATE_H, (x0 + x1) / 2
     b = rbox(x0 - 1.7, x1 + 1.7, y0 - 1.7, y1 + 1.7, -h, LINER_T - h, 3)
-    b += rbox(xm - 4.05, xm + 4.05, y0, y1, -h - chassis.TOP_T - 1.0, LINER_T - h, 2)
-    inner = rbox(xm - 2.6, xm + 2.6, y0 + 1.45, y1 - 1.45, -h - 5, 1 - h + 3, 1.2)
+    b += rbox(xm - 1.4, xm + 1.4, y0, y1, -h - chassis.TOP_T - 1.0, LINER_T - h, 1.3)
+    inner = rbox(xm - 0.6, xm + 0.6, y0 + 1.2, y1 - 1.2, -h - 5, 1 - h + 3, 0.55)
     b -= inner
     mouth = [e for e in b.faces().sort_by(Axis.Z)[-1].inner_wires()[0].edges()]
     return fillet(mouth, 1.0)

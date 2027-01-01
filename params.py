@@ -47,11 +47,11 @@ GROMMETS = False      # keep off: the STM32 (IMU) is on the chassis, so the rear
 GROMMET_GAP = 2.0     # plate to chassis with grommets
 GROMMET_HOLE = 6.4    # MEASURE groove diameter of the grommets used
 # Openings: x0, x1, y0, y1. The first two sit over the wide slots in the top plate.
-PASS = [(-44.3, -34.3, -20, 20),   # camera ribbons, up from the Pi, through the liner
-        (29, 43, -58, -30),        # servo and radio leads, up from the STM32
+PASS = [(-12, -2, -20, 20),        # camera ribbons, up from the Pi, through the liner in a 3.2 mm slit
+        (29, 43, -58, -30),        # front sensor leads
         (29, 72, -10, 10),         # room for the ribbon to turn up into the pan shaft
         (41, 68, 33.5, 50.5)]      # bottom of the pan servo
-VENTS = (-90, -50, 30)             # air for the Pi: x range and y half range of the openings between bosses
+VENTS = (-90, 50, 30)              # air for the boards, and ways up for cables: x range and y half range of the openings between bosses
 TETHER_AT = [(-100, 50), (-100, -50)]  # eyelet centres; their bosses take through bolts and nuts
 
 # ---------------------------------------------------------------- 2 boards on the chassis lower plate
@@ -134,6 +134,26 @@ LIGHT_FIT = 0.4       # added to the clamp bore
 LIGHT_WALL = 3.0
 LIGHT_FRONT = 28.0    # front light: its front end ahead of the tilt axis
 LIGHT_REAR = 14.0     # rear light: its front end ahead of the camera wall
+
+# ---------------------------------------------------------------- power and radio, on the rear half of the plate
+SWITCH_HOLE = 12.2    # MEASURE toggle switch bushing, 12 mm thread
+SWITCH_BODY = (15.0, 29.0, 30.0)  # MEASURE width, height, depth behind the panel with terminals
+SWITCH_LEVER = 27.0   # MEASURE lever tip ahead of the panel
+SWITCH_Z = 21.0
+SWITCH_FACE_Y = -50.0
+SWITCH_SCREWS = [(-60, -60), (-40, -60), (-60, -40), (-40, -40)]
+VTX_L, VTX_H = 36.0, 7.0  # FXT ARES, listed 36 x 36 x 7
+VTX_HOLES = 30.5      # MEASURE hole spacing (the usual size for a 36 mm board)
+VTX_PILOT = 2.5       # MEASURE M3 thread-forming
+VTX_STANDOFF = 6.0
+VTX_AT = (-50.0, 40.0)
+VTX_SCREWS = [(-40, 60), (-60, 60), (-40, 40), (-60, 40)]
+SMA_HOLE, SMA_Z = 6.5, 24.0
+ANTENNA_L, ANTENNA_D = 60.0, 15.0  # MEASURE video antenna above its socket
+RX = (11.0, 19.0, 4.0)  # MEASURE ELRS nano receiver
+MAST_H = 70.0
+FFC_L = 300.0         # camera ribbon length
+FFC_LOOP = 40.0       # slack kept at the moving head
 
 # ---------------------------------------------------------------- limits from the brief
 MAX_HEIGHT = 230.0

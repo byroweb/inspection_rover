@@ -50,10 +50,11 @@ def heads():
 
 
 # M3 holes in the lower plate that match the Pi's own pattern: x of each pair, and the y pair used.
-BOARD_X = {"pi": (-77.7, -28.7), "stm32": (17.3, 66.3)}
-BOARD_Y = (-36.5, 21.5)
+# The Pi has the front set, turned so its camera connectors face the slits in the middle.
+BOARD_X = {"pi": (17.3, 66.3), "stm32": (-77.7, -28.7)}
+BOARD_Y = {"pi": (-21.5, 36.5), "stm32": (-36.5, 21.5)}
 GAP = -TOP_T - LOWER_Z         # clear height between the two plates
 
 
 def board_holes(which):
-    return [place(x, y) for x in BOARD_X[which] for y in BOARD_Y]
+    return [place(x, y) for x in BOARD_X[which] for y in BOARD_Y[which]]

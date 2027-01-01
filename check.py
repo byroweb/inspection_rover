@@ -36,6 +36,13 @@ if share is None:
     report(True, f"interface plate has {len(interface_plate.bosses())} bosses left of {P.GRID_NX * P.GRID_NY}")
 
 
+used = [(P.PAN_AT[0] + x, P.PAN_AT[1] + y) for x, y in pt.COLUMNS] + P.SWITCH_SCREWS + P.VTX_SCREWS + [(-80, -60), (-80, -40)]
+used += [(x, y) for x in (-100, -80) for y in (-20, 20)] + [(100, -40), (100, 40)]
+if share is None:
+    gone = [p for p in used if p not in interface_plate.bosses()]
+    report(not gone, f"all {len(used)} part screws have a boss under them" + (f", not {gone}" if gone else ""))
+
+
 def inside(x, y, grow):
     """Is a circle of radius `grow` round (x, y) inside one opening of the top plate?"""
     return any(max(abs(x - a) - max(l - w, 0) / 2, 0) ** 2 + max(abs(y - b) - max(w - l, 0) / 2, 0) ** 2
@@ -123,6 +130,16 @@ report(height(0, True) <= P.MAX_HEIGHT, f"height level, with flashlight: {height
 worst = max(height(t, True) for t in range(-30, 61, 15))
 report(worst <= P.MAX_HEIGHT, f"tallest with flashlight while tilting: {worst:.0f} mm; without: {max(height(t, False) for t in range(-30, 61, 15)):.0f} mm")
 
+ribbon_x, ribbon_z = (P.PASS[0][0] + P.PASS[0][1]) / 2, P.PLATE_H + chassis.TOP_T + 18     # slit, and the depth of the Pi's connector
+pi_edge = mocks.board_place("pi", mocks.pi5()).bounding_box().min.X + 5
+front = abs(pi_edge - ribbon_x) + ribbon_z + P.PAN_AT[0] - ribbon_x + 2 * P.PLATE_H + pt.YOKE_Z + P.TILT_AXIS + 15 + P.FFC_LOOP
+rear = abs(pi_edge - ribbon_x) + ribbon_z + ribbon_x - P.REAR_X + P.REAR_LENS_Z + 15
+for name, need in (("front", front), ("rear", rear)):
+    report(need <= P.FFC_L, f"{name} camera ribbon needs about {need:.0f} of {P.FFC_L:.0f} mm")
+
+tip = max(-i.shape.bounding_box().min.Y for i in items if i.name == "Kill switch")
+report(tip <= P.CHASSIS_W / 2, f"kill switch lever reaches {tip:.0f} mm out; the track edge is at {P.CHASSIS_W / 2:.0f}")
+
 wide = max(max(abs(i.shape.bounding_box().min.Y), i.shape.bounding_box().max.Y) for i in items if i.printed) * 2
 report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CHASSIS_W:.0f})")
 
@@ -142,6 +159,9 @@ for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - 
 # A 6 mm driver must reach every screw that goes down into the grid.
 drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS], "tof_nose_mount": [(100, y, 4.2) for y in (-40, 40)],
          "rear_camera_mount": [(x, y, 5.2) for x in (-100, -80) for y in (-20, 20)],
+         "switch_panel": [(x, y, 4.2) for x, y in P.SWITCH_SCREWS],
+         "vtx_tray": [(x, y, 4.2) for x, y in P.VTX_SCREWS],
+         "receiver_mast": [(-80, y, 4.2) for y in (-60, -40)],
          "tether_eyelet": [(0, s * 10, 5.2) for s in (1, -1)]}
 for name, spots in drive.items():
     blocked = [xy for *xy, z in spots if (r := parts[name] & mocks.cyl(*xy, z, z + 120, 6.0)) and sum(s.volume for s in r.solids()) > 0.01]

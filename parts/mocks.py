@@ -25,9 +25,9 @@ def chassis():
 
 def board_place(which, shape):
     """A board on the lower plate: long side across the robot, USB-C edge toward the middle."""
-    s = 1 if P.SPROCKETS_FRONT else -1
-    x, y = CH.place(sum(CH.BOARD_X[which]) / 2, sum(CH.BOARD_Y) / 2 + 10.0)
-    return Pos(x, y, -PT + CH.LOWER_Z + P.BOARD_STANDOFF) * Rot(0, 0, 90 * s) * shape
+    s, turn = (1 if P.SPROCKETS_FRONT else -1), (-1 if which == "pi" else 1)
+    x, y = CH.place(sum(CH.BOARD_X[which]) / 2, sum(CH.BOARD_Y[which]) / 2 + 10.0 * turn)
+    return Pos(x, y, -PT + CH.LOWER_Z + P.BOARD_STANDOFF) * Rot(0, 0, 90 * s * turn) * shape
 
 
 def standoffs(which):
@@ -106,3 +106,27 @@ def light():
 def screw(length, x=0, y=0, z=0):
     """M3 button head standing on Z, thread going down."""
     return cyl(x, y, z, z + 1.7, P.M3_HEAD) + cyl(x, y, z - length, z + 0.1, 3.0)
+
+
+def switch():
+    """Toggle switch in the panel, in the plate frame."""
+    w, h, d = P.SWITCH_BODY
+    y, z = P.SWITCH_FACE_Y, P.SWITCH_Z
+    return (box(-50 - w / 2, -50 + w / 2, y + 3, y + 3 + d, z - h / 2, z + h / 2) + cyl_y(-50, y - 10, y + 4, z, 11.8)
+            + cyl_y(-50, y - P.SWITCH_LEVER, y - 9, z, 5))
+
+
+def vtx():
+    (x, y), z, r = P.VTX_AT, 4.0 + P.VTX_STANDOFF, P.VTX_L / 2
+    return box(x - r, x + r, y - r, y + r, z, z + P.VTX_H) - [cyl(x + i * P.VTX_HOLES / 2, y + j * P.VTX_HOLES / 2, 0, 40, 3.2)
+                                                             for i in (1, -1) for j in (1, -1)]
+
+
+def antenna():
+    x, y = P.VTX_AT[0], P.VTX_AT[1] + 23
+    return cyl(x, y, P.SMA_Z - 10, P.SMA_Z + 8, 6.2) + cyl(x, y, P.SMA_Z + 8, P.SMA_Z + P.ANTENNA_L, P.ANTENNA_D)
+
+
+def receiver():
+    w, l, t = P.RX
+    return box(-78.5, -78.5 + t, -50 - w / 2, -50 + w / 2, 12, 12 + l) + cyl(-77.6, -50, 31, P.MAST_H, 1.6)

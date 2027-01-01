@@ -51,18 +51,18 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `pan_collar` | 1 | flat | 2.2 |
 | `pan_yoke` | 1 | flat, arms up | 20.8 |
 | `tilt_bracket` | 1 | camera face on the bed | 17.2 |
-| `rear_camera_mount` | 1 | foot on the bed; supports under the hood only | 29.5 |
-| `tof_nose_mount` | 1 | top face on the bed (upside down) | 15.9 |
+| `rear_camera_mount` | 1 | foot on the bed (upside down); supports under the camera wall | 27.2 |
+| `tof_nose_mount` | 1 | foot on the bed (upside down) | 4.1 |
 | `switch_panel` | 1 | foot on the bed | 13.3 |
 | `vtx_tray` | 1 | flat; small support under the antenna shelf | 9.3 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
-| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 31.4 |
-| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 36.7 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 90.5 |
+| `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 33.0 |
+| `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 38.3 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 94.7 |
 | `fender_front_left` | 1 | flat | 20.6 |
 | `fender_front_right` | 1 | flat | 20.6 |
-| `fender_rear_left` | 1 | flat | 20.0 |
-| `fender_rear_right` | 1 | flat | 20.0 |
+| `fender_rear_left` | 1 | flat | 19.1 |
+| `fender_rear_right` | 1 | flat | 17.4 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -90,7 +90,8 @@ on 5 mm M2.5 standoffs.
 
 - Clear height between the plates is 25.1 mm. The Pi's USB sockets leave about 2.6 mm.
 - The camera ribbons go up through a 3.2 mm slit beside the Pi, inside the printed liner. `make check`
-  estimates about 232 mm for the front camera, slack included, and 180 mm for the rear, out of 300 mm.
+  estimates about 232 mm for the front camera, slack included, out of 300 mm. The rear camera ribbon
+  stays between the plates: over the STM32 board to the tail, about 215 mm.
 - To reach the boards, undo the four pillar screws through the holes in the interface plate and lift the
   whole deck off. Leave enough slack in the ribbons and servo leads.
 
@@ -102,11 +103,21 @@ open so dirt falls out.
 
 1. Put 2 mm foam strip along the edges of the lower chassis plate and set the four fenders on it.
 2. Slide the two front halves in from the sides, round the pan base. The camera head stays on.
-3. Take out the rear flashlight and unscrew the video antenna, then lower the rear piece over the switch.
+3. Unscrew the video antenna, then lower the rear piece over the switch.
 4. Screw the covers to the grid (6 screws), then through the sides, nose and tail into the fenders (12).
 
 The side slots and the grille over the VTX let air through. Glue fine mesh behind them against dust. The Pi is
 now in a closed space, so run the 60 minute heat test before relying on it.
+
+## Camera and sensor in the hull
+
+- The rear camera and its flashlight are in one unit at the tail, the ToF sensor in one at the nose. Both hang
+  under the ends of the steel top plate on slots it already has, with their faces flush with the hull.
+- Press the inserts in from the underside, so the screws pull them into the plastic. Use washers on top.
+- Fit both units before the covers. The hull lifts off over them.
+- The rear flashlight slides in from behind and sticks out 7 mm. Pull it out to switch it on or charge it. Turn
+  the grip screw under the tail only until the light stops sliding by itself.
+- The rear camera sits about 100 mm above the floor, so wipe its lens more often.
 
 ## Wiring
 
@@ -128,13 +139,13 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 49 | grid 30, fenders 12 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
-| M3 × 8 | 19 | tilt idler 1, covers to the grid 6, covers to the fenders 12 |
-| M3 × 10 | 24 | pan base 4, yoke 4, rear mount 4, ToF mount 2, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 heat-set insert, 5.5 mm | 50 | grid 24, fenders 12, tail unit 5, nose unit 2 (only the ones used), pan shaft 4, yoke 2, tilt bracket 1 |
+| M3 × 8 | 25 | tail unit 4 and nose unit 2 (with washers), tilt idler 1, covers to the grid 6, covers to the fenders 12 |
+| M3 × 10 | 19 | pan base 4, yoke 4, rear flashlight grip 1, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 14 + nut | 4 | tether eyelets, right through the plate |
-| M3 × 16 + nut | 3 | pan collar, front and rear flashlight clamps |
+| M3 × 16 + nut | 2 | pan collar, front flashlight clamp |
 | M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
 | M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
 | M2 × 6 thread-forming | 15 | cameras 8, ToF 2, servo horns 4, FPV camera 1 |

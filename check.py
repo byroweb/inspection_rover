@@ -2,7 +2,7 @@
 height, width and camera view. Exits non-zero if anything fails."""
 import subprocess
 import sys
-from math import atan2, degrees
+from math import atan2, degrees, radians, tan
 
 import params as P
 import assembly
@@ -37,7 +37,6 @@ if share is None:
 
 
 used = [(P.PAN_AT[0] + x, P.PAN_AT[1] + y) for x, y in pt.COLUMNS] + P.SWITCH_SCREWS + P.VTX_SCREWS + [(-60, -20), (-40, -20)]
-used += [(x, y) for x in (-100, -80) for y in (-20, 20)] + [(100, -40), (100, 40)]
 used += [(x, s * y) for x, y in covers.PADS_F + covers.PADS_R for s in (1, -1)]
 if share is None:
     gone = [p for p in used if p not in interface_plate.bosses()]
@@ -85,6 +84,8 @@ if share is not None:
 
 for x, y in P.CHASSIS_HOLES:
     report(inside(x, y, 1.5), f"plate screw at ({x}, {y}) meets an M3 opening in the top plate")
+for x, y in mounts.TAIL_SCREWS + mounts.NOSE_SCREWS:
+    report(inside(x, y, 1.5), f"{'tail' if x < 0 else 'nose'} unit screw at ({x}, {y}) meets an opening in the top plate")
 for what, (x0, x1, y0, y1) in zip(("ribbon opening", "lead opening"), P.PASS):
     clear = sum(inside(x0 + i + 0.5, y0 + j + 0.5, 0) for i in range(int(x1 - x0)) for j in range(int(y1 - y0)))
     report(clear > 60, f"{what}: about {clear} mm2 open right through the top plate")
@@ -134,7 +135,7 @@ report(worst <= P.MAX_HEIGHT, f"tallest with flashlight while tilting: {worst:.0
 ribbon_x, ribbon_z = (P.PASS[0][0] + P.PASS[0][1]) / 2, P.PLATE_H + chassis.TOP_T + 18     # slit, and the depth of the Pi's connector
 pi_edge = mocks.board_place("pi", mocks.pi5()).bounding_box().min.X + 5
 front = abs(pi_edge - ribbon_x) + ribbon_z + P.PAN_AT[0] - ribbon_x + 2 * P.PLATE_H + pt.YOKE_Z + P.TILT_AXIS + 15 + P.FFC_LOOP
-rear = abs(pi_edge - ribbon_x) + ribbon_z + ribbon_x - P.REAR_X + P.REAR_LENS_Z + 15
+rear = 2 * 18 + pi_edge - P.REAR_X + 30      # over the STM32, between the plates
 for name, need in (("front", front), ("rear", rear)):
     report(need <= P.FFC_L, f"{name} camera ribbon needs about {need:.0f} of {P.FFC_L:.0f} mm")
 
@@ -147,22 +148,18 @@ report(gap >= 5, f"fenders clear the top of the tracks by {gap:.1f} mm")
 wide = max(max(abs(i.shape.bounding_box().min.Y), i.shape.bounding_box().max.Y) for i in items if i.printed) * 2
 report(wide <= P.CHASSIS_W, f"printed parts are {wide:.0f} mm wide (tracks {P.CHASSIS_W:.0f})")
 
-# Rear camera: bottom of its view must pass over the chassis tail.
-drop = P.REAR_LENS_Z + mocks.PT
-tail = P.REAR_X + P.CHASSIS_L / 2 + P.PLATE_X
-need = degrees(atan2(drop, tail))
+# Rear camera: where the bottom of its view meets the floor.
 view = P.REAR_PITCH + P.CAM_VFOV / 2
-report(True, f"rear camera sees down {view:.0f} degrees; the tail edge is at {need:.0f}" + (" (tail in shot)" if view > need else ""))
+report(True, f"rear camera lens is {P.REAR_LENS_Z - floor:.0f} mm up and sees the floor from {(P.REAR_LENS_Z - floor) / tan(radians(view)):.0f} mm behind it")
 
 # Flashlights: outside the side edge of the camera beside them.
 lens = P.CAM_DEPTH - P.CAM_T - P.CAM_STANDOFF - P.CAM_PLATE_T   # ahead of the camera wall
-for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", P.LIGHT_REAR - lens, -mounts.REAR_LIGHT_Y)):
+for name, ahead, side in (("front", P.LIGHT_FRONT - pt.FACE_X - lens, pt.PI_Y - pt.LIGHT_Y), ("rear", P.REAR_X - lens - covers.TAIL + P.LIGHT_REAR, abs(P.REAR_LIGHT_AT[0]))):
     off = degrees(atan2(side - P.LIGHT_HEAD_D / 2, ahead))
     report(off > P.CAM_HFOV / 2, f"{name} flashlight is {off:.0f} degrees off the lens axis (view edge {P.CAM_HFOV / 2:.0f})")
 
 # A 6 mm driver must reach every screw that goes down into the grid.
-drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS], "tof_nose_mount": [(100, y, 4.2) for y in (-40, 40)],
-         "rear_camera_mount": [(x, y, 5.2) for x in (-100, -80) for y in (-20, 20)],
+drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS],
          "switch_panel": [(x, y, 4.2) for x, y in P.SWITCH_SCREWS],
          "vtx_tray": [(x, y, 4.2) for x, y in P.VTX_SCREWS],
          "receiver_mast": [(x, -20, 4.2) for x in (-60, -40)],

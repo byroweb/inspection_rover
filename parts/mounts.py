@@ -1,9 +1,14 @@
-"""5. rear camera mount with its flashlight clamp, 6. nose ToF mount, 12. tether eyelet."""
-from .common import *
+"""5. tail unit: rear camera and flashlight socket, 6. nose ToF unit, 12. tether eyelet.
 
-REAR_TOP = 17.6                                   # top of the camera wall above the lens
-REAR_HW = 25.6
-REAR_LIGHT_Y = -(REAR_HW + LIGHT_R)               # lens frame; the side rib is one wall of the clamp
+Both units hang under the overhanging ends of the steel top plate, on slots it already has, and
+their faces sit flush in notches in the hull."""
+from .common import *
+from . import covers as CV
+
+UNDER = -P.PLATE_H - 2.0 - 0.1                    # just below the top plate
+FOOT = P.M3_INSERT_HOLE                           # foot thickness, deep enough for an insert
+TAIL_SCREWS = [(x, y) for x in (-143.1, -117.7) for y in (-22, 22)]
+NOSE_SCREWS = [(115.4, -19.5), (115.4, 19.5)]
 
 
 def rear_frame():
@@ -11,63 +16,57 @@ def rear_frame():
     return Pos(P.REAR_X, 0, P.REAR_LENS_Z) * Rot(0, 0, 180) * Rot(0, P.REAR_PITCH, 0)
 
 
+def rear_light_frame():
+    """Flashlight axis, origin at its front end: +X looks straight back."""
+    return Pos(CV.TAIL - P.LIGHT_REAR, *P.REAR_LIGHT_AT) * Rot(0, 0, 180)
+
+
 def make_rear_mount():
-    """Solid foot on four grid screws, camera wall, ribs and hood; flashlight clamp at the side."""
+    """Camera box and flashlight socket on one foot. Prints foot down (upside down)."""
+    hw, z0, back = CV.TAIL_POD[0], CV.TAIL_POD[1], -131.5
+    t, face = P.WALL, CV.TAIL
+    ly, lz = P.REAR_LIGHT_AT
+    y0, y1, lz0 = CV.LIGHT_POD
+    b = box(-149.5, -113, y1 - 1, 27.5, UNDER - FOOT, UNDER)
+    # Camera box: closed in front, below and at the sides, open at the back above the lower deck.
+    b += box(face, back, -hw, hw, z0, UNDER)
+    b -= box(face + t, back - t, -hw + t, hw - t, z0 + t, UNDER + 1)
+    b -= box(back - t - 1, -125, -hw + t, hw - t, CV.FLOOR + 1.2, UNDER + 1)
+    b += rear_frame() * camera_wall(-hw, hw, -30, 30) & box(face + 0.5, back, -hw + 0.5, hw - 0.5, z0 + 0.5, UNDER)
     f = rear_frame()
-    hw, foot = REAR_HW, 5.0
-    b = rbox(-106, -74, -hw, hw, 0, foot, 4)
-    wall = camera_wall(-hw, hw, -60, REAR_TOP)
-    n = P.REAR_HOOD
-    hood = box(-1, n, -17, 17, -11, 13.5) - box(-2, n + 1, -14.5, 14.5, -20, 11)
-    rail = box(-15, 0, -hw, hw, REAR_TOP - 2.6, REAR_TOP)
-    ring, ring_cut = light_ring(-16, 0, up=True)
-    at, k = Pos(0, REAR_LIGHT_Y, 0), LIGHT_RO * 0.7071
-    out = REAR_LIGHT_Y - k                        # 45 degree support below the ring, back to the rib
-    ring += Pos(0, -REAR_LIGHT_Y, 0) * prism_x([(out, -k), (-hw + 1, -k - (-hw + 1 - out)), (-hw + 1, 0), (REAR_LIGHT_Y, 0)], -16, 0)
-    head = f * (wall + rail + hood)
-    # Side ribs run from the foot to the rail.
-    top = P.REAR_LENS_Z + REAR_TOP - 4
-    ribs = Part() + [prism_y([(P.REAR_X - 6, foot - 1), (-74, foot - 1), (-74, foot + 5), (P.REAR_X + 16, top - 24),
-                              (P.REAR_X + 16, top), (P.REAR_X - 6, top)], y0, y0 + 3.2) for y0 in (-hw, hw - 3.2)]
-    behind = f * box(-60, -0.5, -40, 40, -80, REAR_TOP)   # keep the ribs behind the camera's face
-    b += (head + (ribs & behind)) & box(-140, 0, -40, 40, 0, 200)
-    b -= [cyl(x, y, -1, foot + 1, P.M3) + cyl(x, y, foot, foot + 3.2, P.M3_HEAD_ACCESS)
-          for x in (-100, -80) for y in (-20, 20)]
-    b -= [cyl(-80, y, foot, 120, 6.5) for y in (-20, 20)]   # hex driver past the light rail
-    b += f * at * ring
-    b -= [f * at * c for c in ring_cut]
-    b -= [cyl(-80, y, foot, 120, 6.5) for y in (-20, 20)]   # again, past the flashlight clamp
-    return b
+    b -= f * Pos(1, 0, 0) * Rot(0, 90, 0) * loft([Rectangle(15, 15), Pos(0, 0, 9) * Rectangle(27, 30)])
+    # Flashlight socket, open along the top where the steel plate closes it. Grip screw from below.
+    pod = box(face, -124, y0, y1, lz0, UNDER) + cyl(-141, ly, lz0 - 5, lz0 + 1, P.M3_BOSS)
+    b += pod & Pos(0, 0, -60) * extrude(CV._plan(0), 120)
+    b -= cyl_x(face - 1, -123, ly, lz, 2 * LIGHT_R)
+    b -= box(face - 1, -123, ly - 5, ly + 5, lz, 0)
+    b -= cyl(-141, ly, lz0 - 6, lz0 - 5 + P.M3_INSERT_HOLE, P.M3_INSERT_D) + cyl(-141, ly, lz0 - 1, lz, P.M3)
+    return b - [cyl(x, y, UNDER - FOOT - 1, UNDER + 1, P.M3_INSERT_D) for x, y in TAIL_SCREWS]
 
 
 def tof_frame():
     """Sensor frame of the nose ToF in the plate frame: +X looks ahead and down."""
-    nose = P.CHASSIS_L / 2 - P.PLATE_X
-    return Pos(nose + P.TOF_GAP + 9.0, 0, -P.TOF_DROP) * Rot(0, P.TOF_PITCH, 0)
+    return Pos(CV.NOSE - 1.9, 0, P.TOF_Z) * Rot(0, P.TOF_PITCH, 0)
 
 
 def make_tof_mount():
-    """Reaches over the nose and hangs the sensor in front of it. Prints top face down."""
+    """Sensor wall in the nose, on two ears. Prints foot down (upside down)."""
     f = tof_frame()
-    nose = P.CHASSIS_L / 2 - P.PLATE_X + P.TOF_GAP
-    t, hw = 4.0, 18.0
-    front = nose + 12
-    b = rbox(90, front, -46, 46, 0, t, 4) - rbox(80, 94.5, -29, 29, -1, t + 1, 3)
-    b -= [prism_x([(s * 24, -1), (s * 60, -1), (s * 60, t + 1), (s * 24, t + 1)], 107, front + 1) for s in (1, -1)]
-    wall = f * box(-3, 0, -hw, hw, -P.TOF_H / 2 - 2, 60)
-    wall += [f * cyl_x(-6.5, -2, y, z, 4.6) for y, z in P.TOF_HOLES]
-    ribs = Part() + [prism_y([(nose, t), (front, t), (front, -P.TOF_DROP - 8), (nose, -P.TOF_DROP - 8)], y0, y0 + 2.6)
-                     for y0 in (-hw, hw - 2.6)]
-    b += (wall & box(nose, front + 20, -40, 40, -80, t)) + (ribs & f * box(-60, -0.5, -40, 40, -P.TOF_H / 2 - 2, 60))
-    b += box(99, front, -hw, hw, 0, t)
+    hw, z0 = CV.NOSE_POD
+    t, x0 = P.WALL, 106.0
+    keep = box(x0, CV.NOSE, -hw, hw, z0, UNDER)
+    b = f * box(-3, 0, -hw, hw, -30, 30) & keep
+    b += [f * cyl_x(-6.5, -2, y, z, 4.6) for y, z in P.TOF_HOLES]
+    b += (box(x0, 130, -hw, -hw + t, z0, UNDER) + box(x0, 130, hw - t, hw, z0, UNDER)
+          + box(x0, 130, -hw, hw, z0, z0 + 1.6)) & keep & f * box(-60, -0.5, -40, 40, -60, 60)
+    b += [rbox(108, 119.5, *sorted((s * (hw - 1), s * 25)), UNDER - FOOT, UNDER, 2) for s in (1, -1)]
     # Open aperture, flared wider than the sensor's cone.
     sy, sz = P.TOF_SENSOR
     k = tan(radians(P.TOF_FOV / 2 + 6)) * 7.0
     b -= f * Pos(-3.5, sy, sz) * Rot(0, 90, 0) * loft(
         [Rectangle(9, 11), Pos(0, 0, 4) * Rectangle(9 + 2 * k, 11 + 2 * k)])
     b -= [f * cyl_x(-10, -0.6, y, z, P.M2_PILOT) for y, z in P.TOF_HOLES]
-    b -= [cyl(100, y, -1, t + 1, P.M3) for y in (-40, 40)]
-    return b
+    return b - [cyl(x, y, UNDER - FOOT - 1, UNDER + 1, P.M3_INSERT_D) for x, y in NOSE_SCREWS]
 
 
 def make_eyelet():

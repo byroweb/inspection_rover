@@ -112,10 +112,10 @@ TILT_MIN, TILT_MAX = -30.0, 60.0
 TILT_AXIS = 24.5      # above the yoke's underside
 
 # ---------------------------------------------------------------- 5 rear camera
-REAR_X = -92.0        # front of the camera wall, plate frame
-REAR_LENS_Z = 47.0
-REAR_PITCH = 10.0     # degrees down: 0, 10 or 20
-REAR_HOOD = 6.0
+REAR_X = -146.5       # front of the camera wall, plate frame; the lens stops 2 mm inside the hull
+REAR_LENS_Z = -27.0
+REAR_PITCH = 10.0     # degrees down
+REAR_LIGHT_AT = (-52.0, -20.4)  # flashlight axis y, z: beside the STM32, under the top plate
 
 # ---------------------------------------------------------------- 6 nose ToF
 TOF_W, TOF_H, TOF_T = 25.4, 17.8, 1.6  # MEASURE breakout board
@@ -123,8 +123,7 @@ TOF_HOLES = [(-10.2, 6.4), (10.2, 6.4)]  # MEASURE from the board centre
 TOF_SENSOR = (0.0, 0.0)  # MEASURE sensor centre from the board centre
 TOF_FOV = 63.0        # diagonal cone, degrees
 TOF_PITCH = 12.0      # degrees down
-TOF_DROP = 26.0       # sensor below the boss plane
-TOF_GAP = 4.0         # bracket ahead of the chassis nose
+TOF_Z = -21.5         # sensor height
 
 # ---------------------------------------------------------------- 10 flashlights: Coast KL45R (3.0 x 0.75 in listed)
 LIGHT_D = 19.05       # MEASURE body where the clamp grips
@@ -133,7 +132,7 @@ LIGHT_HEAD_D = 19.05  # MEASURE
 LIGHT_FIT = 0.4       # added to the clamp bore
 LIGHT_WALL = 3.0
 LIGHT_FRONT = 28.0    # front light: its front end ahead of the tilt axis
-LIGHT_REAR = 14.0     # rear light: its front end ahead of the camera wall
+LIGHT_REAR = 7.0      # rear light: how far it sticks out of the hull, to pull it out by
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate
 SWITCH_HOLE = 12.2    # MEASURE toggle switch bushing, 12 mm thread

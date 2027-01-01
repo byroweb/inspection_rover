@@ -29,8 +29,8 @@ PRINTED = {
     "pan_collar": (pt.make_collar, Rot(), 1, "flat"),
     "pan_yoke": (pt.make_yoke, Rot(), 1, "flat, arms up"),
     "tilt_bracket": (pt.make_tilt_bracket, Rot(0, 90, 0), 1, "camera face on the bed"),
-    "rear_camera_mount": (mounts.make_rear_mount, Rot(), 1, "foot on the bed; supports under the hood only"),
-    "tof_nose_mount": (mounts.make_tof_mount, Rot(180, 0, 0), 1, "top face on the bed (upside down)"),
+    "rear_camera_mount": (mounts.make_rear_mount, Rot(180, 0, 0), 1, "foot on the bed (upside down); supports under the camera wall"),
+    "tof_nose_mount": (mounts.make_tof_mount, Rot(180, 0, 0), 1, "foot on the bed (upside down)"),
     "switch_panel": (pr.make_switch_panel, Rot(), 1, "foot on the bed"),
     "vtx_tray": (pr.make_vtx_tray, Rot(), 1, "flat; small support under the antenna shelf"),
     "receiver_mast": (pr.make_receiver_mast, Rot(), 1, "foot on the bed"),
@@ -78,7 +78,7 @@ def items(parts=None):
     add("Pan servo gear", SERVO_AT * s["pan_servo_gear"], part="pan_servo_gear", color=D, explode=(25, 25, 95))
     add("Yoke", YOKE * s["pan_yoke"], "pan", part="pan_yoke", explode=(25, 0, 120))
     add("Tilt bracket", TILT * s["tilt_bracket"], "tilt", part="tilt_bracket", color=C_, explode=(25, 0, 165))
-    add("Rear camera mount", s["rear_camera_mount"], part="rear_camera_mount", explode=(-30, 0, 55))
+    add("Rear camera mount", s["rear_camera_mount"], part="rear_camera_mount", explode=(-60, 0, -12))
     add("Kill switch panel", s["switch_panel"], part="switch_panel", explode=(0, -35, 45))
     add("VTX tray", s["vtx_tray"], part="vtx_tray", explode=(0, 35, 45))
     add("Receiver mast", s["receiver_mast"], part="receiver_mast", color=D, explode=(-30, -35, 45))
@@ -92,14 +92,14 @@ def items(parts=None):
                                ("Fender front left", "fender_front_left", drab, (20, 70, -10)), ("Fender front right", "fender_front_right", drab, (20, -70, -10)),
                                ("Fender rear left", "fender_rear_left", drab, (-40, 70, -10)), ("Fender rear right", "fender_rear_right", drab, (-40, -70, -10))):
         add(name, s[part], part=part, color=col, explode=e)
-    add("ToF nose mount", s["tof_nose_mount"], part="tof_nose_mount", explode=(45, 0, 40))
+    add("ToF nose mount", s["tof_nose_mount"], part="tof_nose_mount", explode=(50, 0, -10))
     for i, (x, y) in enumerate(P.TETHER_AT):
         add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=D,
             explode=(-30, 20 if y > 0 else -20, 45))
 
     add("Front flashlight", TILT * Pos(P.LIGHT_FRONT - P.LIGHT_L / 2, pt.LIGHT_Y, 0) * mocks.light(), "tilt", black, (70, 0, 165))
-    add("Rear flashlight", mounts.rear_frame() * Pos(P.LIGHT_REAR - P.LIGHT_L / 2, mounts.REAR_LIGHT_Y, 0) * mocks.light(),
-        color=black, explode=(-80, 0, 55))
+    add("Rear flashlight", mounts.rear_light_frame() * Pos(-P.LIGHT_L / 2, 0, 0) * mocks.light(),
+        color=black, explode=(-130, 0, -12))
     for i, z in enumerate((0, 3.3)):
         add(f"Yoke ribbon clamp {i + 1}", YOKE * Pos(-20, 0, P.M3_INSERT_HOLE + 1.2 + z) * s["ribbon_clamp"], "pan",
             part="ribbon_clamp", color=D, explode=(10, 0, 128 + 8 * i))
@@ -115,6 +115,6 @@ def items(parts=None):
         "pan", "#3f6fb5", (25, 40, 120))
     add("Pi camera", TILT * Pos(pt.FACE_X, pt.PI_Y, 0) * mocks.camera(), "tilt", pcb, (0, 0, 165))
     add("FPV camera", TILT * Pos(pt.FACE_X - 1.2, pt.FPV_Y, 0) * mocks.fpv(), "tilt", black, (0, 0, 165))
-    add("Rear camera", mounts.rear_frame() * mocks.camera(), color=pcb, explode=(0, 0, 60))
-    add("ToF sensor", mounts.tof_frame() * Pos(-6.5, 0, 0) * mocks.tof(), color=pcb, explode=(20, 0, 40))
+    add("Rear camera", mounts.rear_frame() * mocks.camera(), color=pcb, explode=(-40, 0, -12))
+    add("ToF sensor", mounts.tof_frame() * Pos(-6.5, 0, 0) * mocks.tof(), color=pcb, explode=(30, 0, -10))
     return out

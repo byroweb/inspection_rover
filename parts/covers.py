@@ -28,6 +28,12 @@ PADS_R = [(-80, 60)]
 SIDE_X = (-8.0, 62.0, -36.0, -100.0)       # screws through the hull sides into the fenders
 END_Y = 40.0                               # and through nose and tail
 JOINT_Y = (60.0, 75.0)                     # screws that join front and rear fender into one side unit
+CLIP_X = (97.0, -114.75)                   # the lower chassis plate bends down into its end lips here
+CLIP_W = (-2.4, 7.6)                       # lifting clips: from, to, outward from that bend
+CLIP_TIP = 5.6                             # the hook itself stops short of that, to pass over the track cleats
+CLIP_Y = (41.0, 51.1, 54.7, 67.0)          # tongue, arm inner and outer face, flange end
+CLIP_SCREW_Y = 60.5
+CLIP_T = 7.0                               # flange on top of the fender
 BLOCK = (10.0, 11.0)                       # fender screw block: width, height
 
 
@@ -65,7 +71,7 @@ def _low(grow):
 def _slope(x):
     """Height of the fastback roof: parallel to the rear flashlight's axis, just above its socket."""
     a = tan(radians(P.AFT_LIGHT_PITCH))
-    return P.AFT_LIGHT_AT[2] + (x - P.AFT_LIGHT_AT[0]) * a + (LIGHT_RO + 0.6) * sqrt(1 + a * a)
+    return P.AFT_LIGHT_AT[2] + (x - P.AFT_LIGHT_AT[0]) * a + (LIGHT_R + 1.2 + T) * sqrt(1 + a * a)
 
 
 def _bay(grow, side):
@@ -147,15 +153,21 @@ def _base():
 
 
 def _light_socket():
-    """Rear flashlight socket inside the spine: (solid, cuts). The light slides in from behind. Its button
-    shows in a window in the roof, for a finger."""
+    """Rear flashlight socket inside the spine: (solid, cuts). A trough with a round floor whose sides run
+    straight up into the hull roof, so the roof closes it and every wall is T thick. The light slides in
+    from behind, with room over it for the button, which shows in a window in the roof, for a finger."""
     from .mounts import rear_light_frame
-    f = rear_light_frame()
-    solid = f * (cyl_x(-P.LIGHT_L - 3.5, 20, 0, 0, 2 * LIGHT_RO) + box(-47, -37, 0, 40, -5, 5))
-    xb, w = -P.LIGHT_BUTTON, P.LIGHT_BUTTON_W
-    flare = f * Pos(-0.5, 0, 0) * Rot(0, 90, 0) * Cone(LIGHT_R, LIGHT_R + 1.2, 6, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    cuts = [f * cyl_x(-P.LIGHT_L - 0.6, 30, 0, 0, 2 * LIGHT_R), f * box(xb, 2, -w / 2, w / 2, 0, LIGHT_R + 1.2), flare,
-            f * Pos(xb, 0, 0) * extrude(SlotOverall(22, 15.5), 40), f * cyl_y(-42, 0, 40, 0, P.M3_PILOT), f * cyl_y(-42, LIGHT_R + 5.5, 40, 0, P.M3 + 0.4)]
+    f, r, top, back = rear_light_frame(), LIGHT_R, LIGHT_R + 1.2, -P.LIGHT_L - 0.6
+
+    def trough(x0, x1, r, top, corner):
+        b = cyl_x(x0, x1, 0, 0, 2 * r) + box(x0, x1, -r, r, 0, top)
+        return fillet([e for e in b.edges().filter_by(Axis.X) if e.center().Z > top - 0.01], corner) if corner else b
+
+    solid = f * (trough(back - T, 20, r + T, 40, 0) + box(-47, -37, 0, 40, -1, 40))
+    xb = -P.LIGHT_BUTTON
+    # The grub screw bears above the middle of the light, so it also presses it down onto the floor.
+    cuts = [f * trough(back, 30, r, top, 6), f * Pos(xb, 0, 0) * extrude(SlotOverall(22, 15.5), 40),
+            f * cyl_y(-42, 0, 40, 4, P.M3_PILOT), f * cyl_y(-42, LIGHT_R + 5.5, 40, 4, P.M3 + 0.4)]
     return solid & _high(0) & box(-200, 0, -50, 50, -7.4, 50), cuts
 
 
@@ -191,6 +203,29 @@ def make_hull_rear():
     return b
 
 
+def make_clip(side):
+    """Lifting clip, front corner: hooks sideways under the sloping end lip of the lower chassis plate, through
+    the gap between lip and side wall. Its flange lies on the fender, so the fender carries the robot and
+    the screw only keeps the clip in place. Turned half round it fits the opposite rear corner."""
+    under, top, x0 = FLOOR - 2.0, FENDER_Z[1], CLIP_X[0]
+    a, b = CLIP_W
+    y0, y1, y2, y3 = CLIP_Y
+    e = CLIP_TIP
+    lip = [(a, under - 0.35), (0, under - 0.35), (e, under - e - 0.5)]           # follows the plate, 0.35 mm below it
+    foot = [(e, under - e - 3.6), (-0.15, under - 3.05), (a, under - 3.05)]
+    face = lambda pts: make_face(Polyline(*[(x0 + x, 0, z) for x, z in pts], close=True))
+    c = Pos(0, y2, 0) * extrude(face(lip + foot), y2 - y0, dir=(0, -1, 0))
+    c += Pos(0, y2, 0) * extrude(face([(a, top + 1), (e, top + 1)] + foot), y2 - y1, dir=(0, -1, 0))
+    c += box(x0 + a, x0 + b, y0, y3, top, top + CLIP_T)
+    c -= cyl(x0 + sum(CLIP_W) / 2, CLIP_SCREW_Y, top - 1, top + P.M3_INSERT_HOLE, P.M3_INSERT_D)
+    return c if side > 0 else mirror(c, Plane.XZ)
+
+
+def clip_place(front, side):
+    """(which clip, its move) for a corner: clip 1 fits front left and rear right."""
+    return (side, Pos()) if front else (-side, Pos(CLIP_X[0] + CLIP_X[1], 0, 0) * Rot(0, 0, 180))
+
+
 def make_fender(front, side):
     """Floor of the sponson: closes the gap between chassis and hull above the track. Flat."""
     z0, z1 = FENDER_Z
@@ -211,6 +246,11 @@ def make_fender(front, side):
     b += box(*sorted((xe, xe - s * 9)), END_Y - w, END_Y + w, z1 - 1, z1 + h)
     if front:
         b -= cyl_x(xe - P.M3_INSERT_HOLE, xe + 1, END_Y, zm, P.M3_INSERT_D)
+    cx = sorted(CLIP_X[0 if front else 1] + s * w for w in CLIP_W)              # lifting clip: slot, screw, rib
+    cm = sum(cx) / 2
+    b -= box(cx[0] - 0.4, cx[1] + 0.4, CLIP_Y[0] - 0.4, CLIP_Y[2] + 0.4, -70, 0)
+    b -= cyl(cm, CLIP_SCREW_Y, -70, 0, P.M3)
+    b += box(cm - 2, cm + 2, CLIP_Y[3] + 0.4, 200, z1 - 1, z1 + 9) & Pos(0, 0, -70) * extrude(_plan(-g), 70)
     for y in JOINT_Y:
         if front:
             b += box(x0, x0 + 5, y - w, y + w, z1 - 1, z1 + h)

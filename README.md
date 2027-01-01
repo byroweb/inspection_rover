@@ -64,11 +64,13 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 129.8 |
-| `fender_front_left` | 1 | flat | 22.0 |
-| `fender_front_right` | 1 | flat | 22.0 |
-| `fender_rear_left` | 1 | flat | 22.6 |
-| `fender_rear_right` | 1 | flat | 22.6 |
+| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 127.0 |
+| `fender_front_left` | 1 | flat | 22.2 |
+| `fender_front_right` | 1 | flat | 22.2 |
+| `fender_rear_left` | 1 | flat | 23.0 |
+| `fender_rear_right` | 1 | flat | 23.0 |
+| `lifting_clip_a` | 2 | on its side, as placed; front left and rear right | 2.3 |
+| `lifting_clip_b` | 2 | on its side, as placed; front right and rear left | 2.3 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
 | `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
 
@@ -108,11 +110,19 @@ open so dirt falls out.
 The covers come apart as three pieces: a rear lid and two side units.
 
 1. On the bench, build each side unit: front hull half, front fender and rear fender. Two screws join the fenders
-   and three hold the hull half to its fender. They stay together from then on.
+   and three hold the hull half to its fender. Drop a lifting clip through the slot near each end of the unit, hook
+   pointing in, and put an M3 x 8 button head into it from below. They all stay together from then on.
 2. Put 2 mm foam strip along the edges of the lower chassis plate. Slide each side unit in from the side, round
    the pan base, and put in its two deck screws.
 3. Screw the fan under the roof of the lid, blowing down, and plug it in. Lower the lid over the antenna and the
    switch. Two screws go in from above and one from each side.
+
+### Picking it up
+
+Four clips hook under the sloping end lips of the lower chassis plate, one at each corner, so the chassis hangs
+from the fenders when you lift the robot by its sides. They slide in with the side units. Hold it low on both
+sides near the corners, not by the camera head or the lid. Print the clips in PETG, on their side, 100 % infill,
+and try the first lift just above a table. If a clip will not slide in, sand the hook's upper face.
 
 ### Taking it apart
 
@@ -195,8 +205,8 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 55 | grid 24, fenders 12, end brackets 8 (only the ones used), pan shaft 4, yoke 4, tilt bracket 3 |
-| M3 × 8 | 23 | end brackets to the floor 4, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8 |
+| M3 heat-set insert, 5.5 mm | 59 | grid 24, fenders 12, lifting clips 4, end brackets 8 (only the ones used), pan shaft 4, yoke 4, tilt bracket 3 |
+| M3 × 8 | 27 | end brackets to the floor 4, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8, lifting clips 4 (button heads) |
 | M3 × 8 grub screw | 2 | front and rear flashlight |
 | M3 × 30 | 4 | gear housing and pan base, right down to the plate |
 | M3 × 10 | 22 | fender joints 4, end panels 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |

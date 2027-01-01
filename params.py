@@ -138,7 +138,7 @@ LIGHT_REAR = 2.0      # rear light: how far it sticks out of its fairing
 LIGHT_BUTTON = 25.4   # MEASURE middle of the on/off button behind the light's front end
 LIGHT_BUTTON_W = 11.0  # MEASURE button width; a groove this wide lets it slide in
 ROD = 3.4             # guide hole for a 3 mm rod, which presses the front light's button
-AFT_LIGHT_AT = (-149.0, 0.0, 5.0)  # middle of the rear light's front end, on the aft deck
+AFT_LIGHT_AT = (-149.0, 0.0, 5.6)  # middle of the rear light's front end, on the aft deck
 AFT_LIGHT_PITCH = 15.0  # degrees down
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate

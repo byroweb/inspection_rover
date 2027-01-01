@@ -47,6 +47,8 @@ PRINTED = {
     "fender_front_right": (lambda: covers.make_fender(True, -1), Rot(), 1, "flat"),
     "fender_rear_left": (lambda: covers.make_fender(False, 1), Rot(), 1, "flat"),
     "fender_rear_right": (lambda: covers.make_fender(False, -1), Rot(), 1, "flat"),
+    "lifting_clip_a": (lambda: covers.make_clip(1), Rot(0, -90, 0), 2, "on its side, as placed; front left and rear right"),
+    "lifting_clip_b": (lambda: covers.make_clip(-1), Rot(0, -90, 0), 2, "on its side, as placed; front right and rear left"),
     "ribbon_clamp": (pt.make_ribbon_clamp, Rot(), 6, "flat; two per clamping point"),
     "tether_eyelet": (mounts.make_eyelet, Rot(), 2, "foot on the bed, 100 % infill"),
 }
@@ -105,6 +107,11 @@ def items(parts=None):
                                ("Fender front left", "fender_front_left", drab, (20, 70, -10)), ("Fender front right", "fender_front_right", drab, (20, -70, -10)),
                                ("Fender rear left", "fender_rear_left", drab, (-40, 70, -10)), ("Fender rear right", "fender_rear_right", drab, (-40, -70, -10))):
         add(name, s[part], part=part, color=col, explode=e)
+    for end in ("front", "rear"):
+        for name, side in (("left", 1), ("right", -1)):
+            which, move = covers.clip_place(end == "front", side)
+            part = "lifting_clip_a" if which > 0 else "lifting_clip_b"
+            add(f"Lifting clip {end} {name}", move * s[part], part=part, color=trim, explode=(20 if end == "front" else -40, 70 * side, 12))
     add("Nose panel", mounts.nose_frame() * s["nose_panel"], part="nose_panel", color=olive, explode=(70, 0, -12))
     for i, (x, y) in enumerate(P.TETHER_AT):
         add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=trim,

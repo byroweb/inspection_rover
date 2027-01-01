@@ -165,7 +165,8 @@ rest = [i for i in items if i not in lid]
 bad = hits(lid, rest, (0, 0, 1), (2, 6, 12, 20, 30, 45, 60))
 report(not bad, "rear lid lifts straight off, antenna and switch in place" + (": " + "; ".join(bad) if bad else ""))
 for side, s in (("left", 1), ("right", -1)):
-    unit = [i for i in items if i.name in (f"Hull front {side}", f"Fender front {side}", f"Fender rear {side}")]
+    unit = [i for i in items if i.name in (f"Hull front {side}", f"Fender front {side}", f"Fender rear {side}",
+                                            f"Lifting clip front {side}", f"Lifting clip rear {side}")]
     bad = hits(unit, [i for i in rest if i not in unit], (0, s, 0), (2, 6, 12, 20, 35, 60, 90))
     report(not bad, f"{side} side unit slides straight out, camera head in place" + (": " + "; ".join(bad) if bad else ""))
 

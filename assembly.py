@@ -50,7 +50,6 @@ PRINTED = {
     "lifting_clip_a": (lambda: covers.make_clip(1), Rot(0, -90, 0), 2, "on its side, as placed; front left and rear right"),
     "lifting_clip_b": (lambda: covers.make_clip(-1), Rot(0, -90, 0), 2, "on its side, as placed; front right and rear left"),
     "ribbon_clamp": (pt.make_ribbon_clamp, Rot(), 6, "flat; two per clamping point"),
-    "tow_eye": (mounts.make_tow_eye, Rot(), 1, "ring on the bed, 100 % infill"),
 }
 
 PAN = Pos(*P.PAN_AT, 0)
@@ -113,7 +112,6 @@ def items(parts=None):
             part = "lifting_clip_a" if which > 0 else "lifting_clip_b"
             add(f"Lifting clip {end} {name}", move * s[part], part=part, color=trim, explode=(20 if end == "front" else -40, 70 * side, 12))
     add("Nose panel", mounts.nose_frame() * s["nose_panel"], part="nose_panel", color=olive, explode=(70, 0, -12))
-    add("Tow eye", mounts.tail_frame() * s["tow_eye"], part="tow_eye", color=trim, explode=(-110, 0, -12))
 
     add("Front flashlight", TILT * Pos(P.LIGHT_FRONT - P.LIGHT_L / 2, pt.LIGHT_Y, 0) * mocks.light(), "tilt", black, (70, 0, 165))
     add("Rear flashlight", mounts.rear_light_frame() * Pos(-P.LIGHT_L / 2, 0, 0) * mocks.light(),

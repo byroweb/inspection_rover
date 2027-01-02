@@ -54,7 +54,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `gear_housing` | 1 | roof on the bed | 28.7 |
 | `camera_pod` | 1 | face on the bed; supports inside the hood | 24.9 |
 | `servo_cap` | 1 | outer end on the bed | 18.8 |
-| `tail_panel` | 1 | face on the bed; supports under the curved edges | 18.2 |
+| `tail_panel` | 1 | face on the bed; supports under the curved edges | 18.0 |
 | `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
 | `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
 | `tail_bracket` | 1 | base on the bed; supports under the posts | 28.0 |
@@ -72,7 +72,6 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `lifting_clip_a` | 2 | on its side, as placed; front left and rear right | 2.3 |
 | `lifting_clip_b` | 2 | on its side, as placed; front right and rear left | 2.3 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
-| `tow_eye` | 1 | ring on the bed, 100 % infill | 9.2 |
 
 PETG, 0.4 mm nozzle, 0.2 mm layers, 6 perimeters, 30 % infill unless noted.
 
@@ -132,7 +131,7 @@ All cover screws are M3 and take the same 2.5 mm hex key if you buy cap heads.
 | --- | --- | --- |
 | VTX, fan, receiver, kill switch, fuse | lid, straight up; unplug the fan | 4 |
 | The sides of the Pi and STM32 board, their plugs | lid, then the side unit, straight out | 4 + 2 a side |
-| Rear camera | tow eye and tail panel | 4 |
+| Rear camera | tail panel | 4 |
 | ToF sensor | nose panel | 2 |
 | A whole board | all covers, the pan base, then four deck screws; lift the deck | 8 + 4 + 4 |
 
@@ -157,12 +156,9 @@ charging opening; the front one holds the ToF sensor. Nothing is drilled.
 1. Bolt each bracket to the floor from below, through holes already there. The front ones and the
    rear pair nearest the tail are over 4 mm: use washers.
 2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its screws: two at the
-   front, four at the rear. The rear four go through the tow eye first.
+   front, four at the rear.
 
 - The rear camera points 10° down.
-- **Tow eye.** One ring under the rear camera, 38 mm above the floor, so a pull hardly tips the robot. Its four
-  screws clamp eye and panel to the bracket, and four more hold the bracket to the chassis floor. Print eye and
-  bracket in PETG at 100 % infill. Test it with a slow pull on a luggage scale before trusting it under a house.
 - Rear ribbon: up through the wide slot behind the STM32 board, then between the plates to the Pi, about 225 mm.
   ToF wires: up through the 9 mm hole in the deck, under the Pi.
 - **Charging.** Hiwonder's guides for its other robots charge this size of pack through its own 5.5 x 2.5 mm plug:
@@ -215,10 +211,9 @@ Centre both servos electrically before fitting the horns.
 | M3 × 8 | 29 | end brackets to the floor 6, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8, lifting clips 4 (button heads) |
 | M3 × 8 grub screw | 2 | front and rear flashlight |
 | M3 × 30 | 4 | gear housing and pan base, right down to the plate |
-| M3 × 10 | 20 | fender joints 4, nose panel 2, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 × 10 | 24 | fender joints 4, end panels 6, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
-| M3 × 14 | 4 | tow eye, through the tail panel into the bracket |
 | M3 × 16 + nut | 5 | VTX fan 4, pan collar |
 | M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
 | M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
@@ -281,4 +276,4 @@ screw positions on the real top plate before printing the interface plate.
 - **Grommets stay off.** The STM32 board's IMU sits on the chassis, so the rear camera has to be rigid to it.
 - **STM32 board.** The size is Hiwonder's RRC Lite. Check yours, and that its plugs fit the space.
 - **Bed.** The interface plate needs 212 × 150 mm.
-- Nothing has been printed or load-tested. The tow eye has no rated load.
+- Nothing has been printed or load-tested.

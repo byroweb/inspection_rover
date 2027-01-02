@@ -1,5 +1,5 @@
 """5. tail panel with the rear camera and flashlight, 6. nose panel with the ToF sensor, their
-floor brackets, 12. tow eye on the tail.
+floor brackets.
 
 The chassis is open at both ends between two sloped steel lips. Each panel laps over the lips,
 hooks behind the upper one and takes two screws into a bracket bolted to holes already in the
@@ -14,7 +14,7 @@ OUT = [(-4.1, 23.1), (3.8, 15.2), (5.6, 11.5), (6.5, 7), (6.8, 0)]    # outside 
 IN = [(-5.8, 21.4), (0.4, 15.2), (3.0, 10.9), (4.0, 6.6), (4.3, 0)]
 POST_Z, POST_W = -7.0, 9.0
 NOSE_POSTS = [(-P.NOSE_HOLES_Y, POST_Z), (P.NOSE_HOLES_Y, POST_Z)]     # panel screws: y, z
-TAIL_POSTS = [(y, z) for y in (-19.0, 19.0) for z in (POST_Z, 6.0)]    # four: they also carry the tow eye
+TAIL_POSTS = [(y, z) for y in (-19.0, 19.0) for z in (POST_Z, 6.0)]    # four, strong enough to take a tow eye later
 PORT = (-45.0, -28.5, -7.5, 7.5)                  # charging opening: y and z limits
 CAM_Y, CAM_Z = 0.0, -2.0                         # rear camera lens
 SKIN = OUT[-1][0]
@@ -38,7 +38,7 @@ def _room():
     return front + prism_y([(1, 11), (-30, 42), (-30, -42), (1, -11)], -INNER_Y, INNER_Y)
 
 
-def _panel(posts, hooks, sunk=True):
+def _panel(posts, hooks):
     b = prism_y(_sym(OUT) + _sym(IN)[::-1], -LAP_Y, LAP_Y)
     ends = prism_y(_sym(OUT)[1:-1], -LAP_Y, LAP_Y) - box(-50, 0.4, -99, 99, -50, 50)
     b += ends - box(-50, 50, -INNER_Y, INNER_Y, -50, 50)
@@ -46,7 +46,7 @@ def _panel(posts, hooks, sunk=True):
     b += [prism_y([(3.8, 8.0), (-6, 17.8), (-8, 15.6), (3.8, 3.8)], y0, y1) for y0, y1 in hooks]
     b += [cyl_x(1.0, 5.0, y, z, 9.0) for y, z in posts]
     b -= [cyl_x(-1, 12, y, z, P.M3) for y, z in posts]
-    return b - [cyl_x(4.4, 12, y, z, 6.4) for y, z in posts] if sunk else b      # heads sunk into the face
+    return b - [cyl_x(4.4, 12, y, z, 6.4) for y, z in posts]      # heads sunk into the face
 
 
 def make_nose_panel():
@@ -74,7 +74,7 @@ def make_tail_panel():
     """Closes the rear of the chassis: camera in the middle, aimed down by REAR_PITCH, and the charging
     opening. Prints face down."""
     room, f = _room(), _cam()
-    b = _panel(TAIL_POSTS, [(-28, -24), (24, 44)], sunk=False)
+    b = _panel(TAIL_POSTS, [(-28, -24), (24, 44)])
     b += f * box(-3, 20, -13.5, 13.5, -10.5, 14.5) & room & box(-30, 30, -99, 99, -11.5, 12.5)
     b += f * camera_wall(-13.5, 13.5, -10.5, 14.5) & room
     b -= box(-20, 20, *PORT)
@@ -125,24 +125,3 @@ def make_nose_bracket():
 
 def make_tail_bracket():
     return _bracket(TAIL_POSTS, [(P.END_X[1] - x, s * y) for x, y in ((P.TAIL_HOLES_X, P.TAIL_HOLES_Y), P.TAIL_HOLES_2) for s in (1, -1)], 10.5)
-
-
-EYE_X, EYE_Z = 12.5, (-27.5, -20.5)               # tow eye: hole centre ahead of the lips, under and upper face
-
-
-def make_tow_eye():
-    """Tow eye: a U round the rear camera with one ring at the bottom, just under the camera's view. Its four
-    screws go through the tail panel into the bracket, so the panel only gets squeezed. Panel frame."""
-    z0, z1 = EYE_Z
-    face, seat, y0, y1 = 11.6, 9.6, 14.5, 23.5
-    b = Pos(0, 0, z0) * extrude(make_face(Polyline((-3, -y1, 0), (face, -y1, 0), (18.5, -7, 0), (18.5, 7, 0), (face, y1, 0), (-3, y1, 0), close=True)), z1 - z0)
-    b += cyl(EYE_X, 0, z0, z1, 19.0)
-    for s in (1, -1):
-        up = box(-6, face, *sorted((s * y0, s * y1)), z0, 10.5)
-        b += fillet([e for e in up.edges() if e.center().X > face - 0.01 and (abs(e.center().Z - 10.5) < 0.01 or abs(e.center().Y - s * y1) < 0.01)], 2.0)
-    hole = cyl(EYE_X, 0, z0 - 1, z1 + 1, 9.0)
-    b -= hole
-    b = chamfer([e for e in b.edges().filter_by(GeomType.CIRCLE) if abs(e.radius - 4.5) < 0.01], 1.2)
-    b -= Pos(0.15, 0, 0) * prism_y(_sym(OUT) + [(-60, -23.1), (-60, 23.1)], -60, 60)          # sits on the panel's face
-    b -= [cyl_x(-10, 30, y, z, P.M3) for y, z in TAIL_POSTS]
-    return b - [cyl_x(seat, 30, y, z, 6.4) for y, z in TAIL_POSTS]

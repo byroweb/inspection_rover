@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rover parts viewer</title>
+<meta name="claude:search" content="Interactive 3D CAD viewer for a tracked inspection robot's 3D-printed parts. Orbit the assembly, cut it with a movable section plane that shows hatched cut faces, pan and tilt the camera head, explode it, hide or isolate parts and measure between points. Dark, desktop-CAD look.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{color-scheme:dark;--bg:#141b22;--panel:#1d262f;--line:#33404c;--ink:#e8edf2;--soft:#a9b6c2;--hot:#f28c28;
+ margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 270px;overflow:hidden}
+header,footer{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 16px;background:var(--panel)}
+header{grid-column:1/3}footer{grid-column:1/3}
+h1{font-size:17px;font-weight:600;margin:0 auto 0 0}
+#view{position:relative;overflow:hidden}#view canvas{display:block;touch-action:none}
+aside{overflow:auto;background:var(--panel);border-left:1px solid var(--line);padding:10px 12px 20px}
+button{font:inherit;color:var(--ink);background:#2a3540;border:1px solid var(--line);border-radius:6px;min-height:36px;padding:4px 11px;cursor:pointer}
+button:hover{background:#354350}button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#1a1206;font-weight:600}
+:focus-visible{outline:2px solid #9fc4ea;outline-offset:1px}
+label.s{display:flex;align-items:center;gap:8px;color:var(--soft);flex:1 1 170px}
+label.s output{color:var(--ink);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--hot);min-height:30px;width:60px}
+h2{font-size:14px;margin:14px 0 4px;color:var(--soft);font-weight:600}h2:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:6px;border-radius:5px}.row:hover,.row.on{background:#2a3540}
+.row input{width:18px;height:18px;margin:0 2px 0 4px;accent-color:var(--hot)}
+.row i{width:11px;height:11px;border-radius:2px;flex:none}
+.row button{flex:1;text-align:left;background:none;border:0;min-height:30px;padding:2px 4px}
+#info{position:absolute;left:12px;top:10px;pointer-events:none;text-shadow:0 1px 3px #000;max-width:75%}
+#info b{display:block}#info span{color:var(--soft)}
+#dim{position:absolute;background:#0c1116e6;border:1px solid var(--hot);border-radius:5px;padding:3px 8px;pointer-events:none;transform:translate(-50%,-130%);white-space:nowrap;font-size:14px}
+#head{position:absolute;left:12px;bottom:12px;width:min(310px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#headt{display:flex;justify-content:space-between;align-items:center}
+label.h{display:grid;grid-template-columns:34px 1fr 44px;align-items:center;gap:8px;color:var(--soft);min-height:38px}
+label.h output{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+label.h input{width:100%}
+#gap{font-variant-numeric:tabular-nums;color:var(--soft)}#gap.close{color:#ffb56b}
+#dim[hidden]{display:none}#parts{display:none}
+@media(max-width:860px){body{grid-template-columns:minmax(0,1fr)}header,footer{grid-column:1}#parts{display:block}
+ aside{display:none;position:absolute;right:0;top:0;bottom:0;width:min(290px,86vw);z-index:3}aside.open{display:block}#view{grid-row:2}}
+@media(max-width:600px){header,footer{padding:6px 16px;gap:5px}button{padding:4px 8px}label.s{flex-basis:140px}}
+</style></head><body>
+<header><h1>Rover printed parts</h1>
+<button id="iso">Iso</button><button id="top">Top</button><button id="side">Side</button><button id="front">Front</button>
+<button id="hw" aria-pressed="true">Hardware</button><button id="meas" aria-pressed="false">Measure</button><button id="parts">Parts</button></header>
+<div id="view"><div id="info"></div><div id="dim" hidden></div>
+<div id="head"><div id="headt"><b>Camera head</b><button id="center">Center</button></div>
+<label class="h" for="pan">Pan<input type="range" id="pan" step="1" value="0"><output id="pano"></output></label>
+<label class="h" for="tilt">Tilt<input type="range" id="tilt" step="1" value="0"><output id="tilto"></output></label>
+<div id="gap"></div></div></div>
+<aside id="list"></aside>
+<footer>
+<button id="sec" aria-pressed="false">Section</button><button id="xy">XY</button><button id="yz">YZ</button><button id="xz">XZ</button><button id="flip">Flip</button><button id="square">Face the cut</button>
+<label class="s" for="off">Offset<input type="range" id="off" min="-1000" max="1000" value="0"><output id="offo"></output></label>
+<label class="s" for="exp">Explode<input type="range" id="exp" min="0" max="100" value="0"><output id="expo"></output></label>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const S = /*SCENE*/null;
+const $ = id => document.getElementById(id), V = (x, y, z) => new THREE.Vector3(x, y, z);
+const HOT = '#f28c28', RING = .3, ARROW = .55;          // section handles
+const view = $('view'), info = $('info'), dim = $('dim');
+const R = new THREE.WebGLRenderer({antialias: true, stencil: true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setClearColor('#141b22'); R.localClippingEnabled = true;
+view.prepend(R.domElement);
+const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -4000, 4000);
+cam.up.set(0, 0, 1);
+const orbit = new THREE.OrbitControls(cam, R.domElement);
+scene.add(new THREE.HemisphereLight('#ffffff', '#59636e', .75));
+const sun = new THREE.DirectionalLight('#ffffff', .6); scene.add(sun, sun.target);
+let queued = 0;
+const draw = () => queued ||= requestAnimationFrame(() => {
+  queued = 0;
+  sun.position.copy(orbit.target).add(V(-.4, .5, 1).applyQuaternion(cam.quaternion).multiplyScalar(500));
+  sun.target.position.copy(orbit.target); R.render(scene, cam); placeDim();
+});
+orbit.addEventListener('change', draw);
+
+// ---- parts. Each has a surface, edge lines, two stencil passes and a hatched cap.
+const plane = new THREE.Plane(V(0, 0, -1), 0), clip = [plane];
+const dec = (s, T) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+function hatch(color, k) {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 32, 32);
+  g.strokeStyle = '#0008'; g.lineWidth = 3; g.beginPath();
+  for (const d of [-32, 0, 32]) k ? (g.moveTo(d - 4, -4), g.lineTo(d + 36, 36)) : (g.moveTo(d - 4, 36), g.lineTo(d + 36, -4));
+  g.stroke();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1000 / 3.2, 1000 / 3.2); t.anisotropy = 8;
+  return t;
+}
+const capGeo = new THREE.PlaneGeometry(1000, 1000), items = [];
+S.items.forEach((d, n) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(dec(d.v, Float32Array), 3));
+  g.setIndex(new THREE.BufferAttribute(dec(d.i, Uint32Array), 1)); g.computeVertexNormals(); g.computeBoundingBox();
+  const o = new THREE.Group(); o.matrixAutoUpdate = false;
+  const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({color: d.color, roughness: .75, metalness: .05,
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1}));
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(g, 28), new THREE.LineBasicMaterial({color: '#0b1015', transparent: true, opacity: .55}));
+  const pass = (side, op) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({side, depthWrite: false, depthTest: false, colorWrite: false,
+    stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op, clippingPlanes: clip}));
+    m.renderOrder = n + 1; m.visible = false; return m; };
+  const st = [pass(THREE.BackSide, THREE.IncrementWrapStencilOp), pass(THREE.FrontSide, THREE.DecrementWrapStencilOp)];
+  const cap = new THREE.Mesh(capGeo, new THREE.MeshBasicMaterial({map: hatch(d.color, n % 2), side: THREE.DoubleSide, stencilWrite: true, stencilRef: 0,
+    stencilFunc: THREE.NotEqualStencilFunc, stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp}));
+  cap.renderOrder = n + 1.1; cap.visible = false; cap.onAfterRender = r => r.clearStencil();
+  o.add(mesh, edges, ...st); scene.add(o, cap);
+  const it = {d, o, mesh, edges, st, cap, on: true}; mesh.userData = it; items.push(it);
+});
+
+// ---- pose
+const P0 = V(...S.pan), T0 = V(...S.tilt), about = (p, m) => new THREE.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(m).multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+const pose = {pan: 0, tilt: 0, exp: 0}, rad = Math.PI / 180;
+function applyPose() {
+  const p = about(P0, new THREE.Matrix4().makeRotationZ(pose.pan * rad)), t = p.clone().multiply(about(T0, new THREE.Matrix4().makeRotationY(-pose.tilt * rad)));
+  for (const it of items) {
+    const e = it.d.explode.map(x => x * pose.exp / 100);
+    it.o.matrix.makeTranslation(...e); if (it.d.group != 'fixed') it.o.matrix.multiply(it.d.group == 'pan' ? p : t);
+    it.o.matrixWorldNeedsUpdate = true;
+  }
+  $('pano').textContent = `${pose.pan}°`; $('tilto').textContent = `${pose.tilt}°`; $('expo').textContent = `${pose.exp}%`;
+  const g = gapAt(pose.pan, pose.tilt); $('gap').textContent = `Nearest gap to rear hull: ${g.toFixed(0)} mm`; $('gap').className = g < 5 ? 'close' : '';
+  clearDim(); draw();
+}
+function gapAt(p, t) {     // smallest of the table's four neighbours: errs on the safe side
+  const a = (p - S.panRange[0]) / 5, b = (t - S.tiltRange[0]) / 5;
+  return Math.min(...[Math.floor(b), Math.ceil(b)].flatMap(j => [Math.floor(a), Math.ceil(a)].map(i => S.gaps[j][i])));
+}
+$('center').onclick = () => { pose.pan = pose.tilt = 0; $('pan').value = $('tilt').value = 0; applyPose(); };
+for (const k of ['pan', 'tilt', 'exp']) $(k).oninput = e => { pose[k] = +e.target.value; applyPose(); };
+[$('pan').min, $('pan').max] = S.panRange; [$('tilt').min, $('tilt').max] = S.tiltRange;
+
+// ---- section plane: origin o, normal n (toward the half cut away), in-plane axis u
+const measuring = () => $('meas').getAttribute('aria-pressed') == 'true';
+let on = false, center = V(0, 0, 0), half = 200, o = V(0, 0, 0), n = V(0, 1, 0), u = V(1, 0, 0);
+const handles = new THREE.Group(), hmat = new THREE.MeshBasicMaterial({color: HOT}); handles.visible = false; scene.add(handles);
+const arc = new THREE.TorusGeometry(RING, .009, 8, 48, Math.PI);
+const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.009, .009, ARROW * .8, 12), hmat); shaft.position.y = ARROW * .4;
+const tip = new THREE.Mesh(new THREE.ConeGeometry(.032, ARROW * .2, 24), hmat); tip.position.y = ARROW * .9;
+// Handle frame: x = u, y = n, z = u x n. A torus half ring already runs over +y in its x-y plane.
+const ringU = new THREE.Mesh(arc, hmat), ringV = new THREE.Mesh(arc, hmat); ringV.rotation.y = Math.PI / 2;
+const sheet = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({color: '#9fc4ea', transparent: true, opacity: .07, side: THREE.DoubleSide, depthWrite: false}));
+sheet.rotation.x = Math.PI / 2;
+const fat = new THREE.MeshBasicMaterial({visible: false});     // generous grab areas
+const grabs = [[new THREE.CylinderGeometry(.05, .05, ARROW, 8), 'move'], [new THREE.TorusGeometry(RING, .035, 6, 32, Math.PI), 'u'], [new THREE.TorusGeometry(RING, .035, 6, 32, Math.PI), 'v']]
+  .map(([g, kind]) => { const m = new THREE.Mesh(g, fat); m.userData.kind = kind; if (kind == 'move') m.position.y = ARROW / 2; if (kind == 'v') m.rotation.y = Math.PI / 2; return m; });
+handles.add(shaft, tip, ringU, ringV, sheet, ...grabs);
+
+function section() {
+  plane.setFromNormalAndCoplanarPoint(n.clone().negate(), o);
+  const w = u.clone().cross(n), q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, n, w));
+  handles.position.copy(o); handles.quaternion.copy(q); handles.scale.setScalar(half); handles.visible = on && !measuring();
+  const cq = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(u, w.clone().negate(), n));
+  for (const it of items) {
+    const cut = on ? clip : null;
+    if (it.mesh.material.clippingPlanes != cut) { it.mesh.material.clippingPlanes = it.edges.material.clippingPlanes = cut; it.mesh.material.needsUpdate = it.edges.material.needsUpdate = true; }
+    it.o.visible = it.on; it.st[0].visible = it.st[1].visible = on; it.cap.visible = on && it.on;
+    it.cap.position.copy(o); it.cap.quaternion.copy(cq);
+  }
+  const d = o.clone().sub(center).dot(n);
+  $('off').value = Math.round(d / half * 1000);
+  const ax = [n.x, n.y, n.z].findIndex(c => Math.abs(c) > .9999);
+  $('offo').textContent = !on ? '' : ax < 0 ? `${d.toFixed(1)} mm` : `${'XYZ'[ax]} ${o.getComponent(ax).toFixed(1)}`;
+  $('sec').setAttribute('aria-pressed', on); draw();
+}
+const toward = v => cam.position.clone().sub(orbit.target).dot(v) < 0 ? v.negate() : v;
+function snap(v) { n = toward(v); u = Math.abs(n.x) > .9 ? V(0, 1, 0) : V(1, 0, 0); on = true; clearDim(); section(); }
+$('sec').onclick = () => { on = !on; if (on) { n = toward(n); } clearDim(); section(); };
+$('xy').onclick = () => snap(V(0, 0, 1)); $('yz').onclick = () => snap(V(1, 0, 0)); $('xz').onclick = () => snap(V(0, 1, 0));
+$('flip').onclick = () => { n.negate(); clearDim(); section(); };
+$('off').oninput = e => { o.addScaledVector(n, e.target.value / 1000 * half - o.clone().sub(center).dot(n)); if (!on) { on = true; n = toward(n); } clearDim(); section(); };
+$('square').onclick = () => { if (!on) return $('xz').click(); look(n.clone(), o); };
+
+// ---- camera
+function look(dir, at) {
+  if (Math.abs(dir.z) > .999) dir.add(V(-.0008, 0, 0));
+  orbit.target.copy(at || center); cam.position.copy(orbit.target).addScaledVector(dir.normalize(), 1000); orbit.update(); draw();
+}
+function fit(dir) {
+  const b = new THREE.Box3(); scene.updateMatrixWorld();
+  for (const it of items) if (it.on) b.union(it.mesh.geometry.boundingBox.clone().applyMatrix4(it.o.matrix));
+  if (b.isEmpty()) return;
+  b.getCenter(center); half = b.getSize(V()).length() / 2; o.copy(center);
+  const k = Math.min(view.clientWidth, view.clientHeight); cam.zoom = k / (half * 1.75); cam.updateProjectionMatrix(); look(dir || cam.position.clone().sub(orbit.target)); section();
+}
+const DIR = {iso: [1, -1.1, .8], top: [0, 0, 1], side: [0, -1, 0], front: [1, 0, 0]};
+for (const k in DIR) $(k).onclick = () => { fit(V(...DIR[k])); };
+new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; R.setSize(w, h); cam.left = -w / 2; cam.right = w / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.updateProjectionMatrix(); draw(); }).observe(view);
+
+// ---- part list
+let sel = null, solo = null;
+function choose(it) {
+  sel = it; for (const k of items) { k.mesh.material.emissive.set(k == it ? '#4a2500' : '#000'); k.row.className = k == it ? 'row on' : 'row'; }
+  info.replaceChildren(); if (it) { const b = document.createElement('b'), s = document.createElement('span'); b.textContent = it.d.name;
+    s.textContent = it.d.part ? `${it.d.size.join(' × ')} mm on the bed, ${it.d.cm3} cm³` : 'Hardware stand-in, not printed'; info.append(b, s); } draw();
+}
+const show = () => { for (const k of items) k.box.checked = k.on; clearDim(); section(); };
+for (const [title, test] of [['Printed parts', d => d.part], ['Hardware', d => !d.part]]) {
+  const h = document.createElement('h2'); h.textContent = title; $('list').append(h);
+  for (const it of items.filter(i => test(i.d))) {
+    const r = it.row = document.createElement('div'), c = it.box = document.createElement('input'), i = document.createElement('i'), b = document.createElement('button');
+    r.className = 'row'; c.type = 'checkbox'; c.checked = true; c.ariaLabel = `Show ${it.d.name}`; i.style.background = it.d.color; b.textContent = it.d.name; b.title = 'Click to select, double-click to isolate';
+    c.onchange = () => { it.on = c.checked; show(); }; b.onclick = () => choose(sel == it ? null : it);
+    b.ondblclick = () => { const back = solo == it; solo = back ? null : it; for (const k of items) k.on = back || k == it; choose(it); show(); fit(); };
+    r.append(c, i, b); $('list').append(r);
+  }
+}
+const all = document.createElement('button'); all.textContent = 'Show everything'; all.style.marginTop = '12px'; $('list').append(all);
+all.onclick = () => { solo = null; for (const k of items) k.on = true; $('hw').setAttribute('aria-pressed', true); show(); fit(); };
+$('hw').onclick = () => { const v = $('hw').getAttribute('aria-pressed') != 'true'; $('hw').setAttribute('aria-pressed', v); for (const k of items) if (!k.d.part) k.on = v; show(); };
+$('parts').onclick = () => $('list').classList.toggle('open');
+
+// ---- measuring
+const pts = [], line = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({color: HOT, depthTest: false})); line.renderOrder = 999; line.visible = false; line.frustumCulled = false; scene.add(line);
+const dots = [0, 1].map(() => { const m = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)), new THREE.PointsMaterial({color: HOT, size: 8, sizeAttenuation: false, depthTest: false})); m.renderOrder = 999; m.visible = false; m.frustumCulled = false; scene.add(m); return m; });
+function clearDim() { pts.length = 0; line.visible = false; dots.forEach(d => d.visible = false); dim.hidden = true; }
+function placeDim() { if (pts.length < 2) return; const m = pts[0].clone().add(pts[1]).multiplyScalar(.5).project(cam); dim.style.left = (m.x + 1) / 2 * view.clientWidth + 'px'; dim.style.top = (1 - m.y) / 2 * view.clientHeight + 'px'; }
+$('meas').onclick = () => { const v = $('meas').getAttribute('aria-pressed') != 'true'; $('meas').setAttribute('aria-pressed', v); clearDim(); if (v) info.textContent = 'Click two points. Cut faces work too.'; else choose(sel); section(); };
+const ray = new THREE.Raycaster(), mouse = e => { const r = R.domElement.getBoundingClientRect(); ray.setFromCamera({x: (e.clientX - r.left) / r.width * 2 - 1, y: 1 - (e.clientY - r.top) / r.height * 2}, cam); };
+function pick() {     // nearest visible surface, or the solid cut face in front of it
+  const live = items.filter(i => i.on).map(i => i.mesh), hits = ray.intersectObjects(live, false).filter(h => !on || plane.distanceToPoint(h.point) > -1e-4);
+  let best = hits[0] && {p: hits[0].point, it: hits[0].object.userData};
+  const c = on && ray.ray.intersectPlane(plane, V());
+  if (c && ray.ray.direction.dot(n) < 0 && (!best || c.distanceTo(ray.ray.origin) < best.p.distanceTo(ray.ray.origin))) {
+    const probe = new THREE.Raycaster(c, V(.5377, .7123, .4511).normalize());
+    for (const m of live) if (probe.intersectObject(m, false).length % 2) { best = {p: c, it: m.userData}; break; }
+  }
+  return best;
+}
+function measure(p) {
+  if (pts.length > 1) clearDim();
+  dots[pts.length].position.copy(p); dots[pts.length].visible = true; pts.push(p.clone());
+  if (pts.length == 2) { const d = pts[1].clone().sub(pts[0]); line.geometry.setFromPoints(pts); line.visible = true; dim.hidden = false;
+    dim.textContent = `${d.length().toFixed(2)} mm   (X ${Math.abs(d.x).toFixed(1)}, Y ${Math.abs(d.y).toFixed(1)}, Z ${Math.abs(d.z).toFixed(1)})`; } draw();
+}
+
+// ---- dragging the section handles. The grabbed point follows the mouse along its own path on
+// screen, so nothing jumps when the arrow points at you or a ring is edge-on.
+let drag = null, down = null;
+const scr = p => { const q = p.clone().project(cam); return new THREE.Vector2(q.x * view.clientWidth / 2, q.y * view.clientHeight / 2); };
+R.domElement.addEventListener('pointerdown', e => {
+  down = [e.clientX, e.clientY]; if (!on || measuring()) return; mouse(e);
+  const h = ray.intersectObjects(grabs, false)[0]; if (!h) return;
+  const kind = h.object.userData.kind, w = n.clone().cross(u), across = kind == 'u' ? u : w, d = h.point.clone().sub(o);
+  drag = {kind, phi: Math.min(Math.PI, Math.max(0, Math.atan2(d.dot(n), d.dot(across)))), x: e.clientX, y: e.clientY};
+  R.domElement.setPointerCapture(e.pointerId); e.stopImmediatePropagation(); clearDim();
+}, true);
+R.domElement.addEventListener('pointermove', e => {
+  if (!drag) return; e.stopImmediatePropagation();
+  const m = new THREE.Vector2(e.clientX - drag.x, drag.y - e.clientY); drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.kind == 'move') {
+    const per = scr(o.clone().addScaledVector(n, half)).sub(scr(o)).divideScalar(half), floor = .2 * cam.zoom, d = o.clone().sub(center).dot(n);
+    const dist = m.dot(per) / Math.max(per.lengthSq(), floor ** 2, 1e-12); o.addScaledVector(n, Math.min(half, Math.max(-half, d + dist)) - d);
+  } else {
+    const w = n.clone().cross(u), across = drag.kind == 'u' ? u : w, axis = across.clone().cross(n), r = RING * half;
+    const arm = across.clone().multiplyScalar(r * Math.cos(drag.phi)).addScaledVector(n, r * Math.sin(drag.phi)), p = o.clone().add(arm);
+    const per = scr(p.clone().addScaledVector(axis.clone().cross(arm), 1e-2)).sub(scr(p)).divideScalar(1e-2), floor = Math.max(.6 * r * cam.zoom, 20);
+    const a = Math.min(.3, Math.max(-.3, m.dot(per) / Math.max(per.lengthSq(), floor ** 2)));
+    n.applyAxisAngle(axis, a).normalize(); u.applyAxisAngle(axis, a); u.addScaledVector(n, -u.dot(n)).normalize();
+  }
+  section();
+}, true);
+R.domElement.addEventListener('pointerup', e => {
+  if (drag) { drag = null; e.stopImmediatePropagation(); down = null; return; }
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  mouse(e); const h = pick();
+  if (measuring()) { if (h) measure(h.p); } else choose(h ? h.it : null);
+}, true);
+
+applyPose(); fit(V(...DIR.iso));
+window.viewer = {items, get plane() { return {o, n, on}; }, project: p => scr(V(...p)), pts};
+}
+</script></body></html>

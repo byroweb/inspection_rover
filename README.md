@@ -64,7 +64,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the sloping tail | 136.6 |
+| `hull_rear` | 1 | roof on the bed; supports under the sloping tail | 136.7 |
 | `fender_front_left` | 1 | flat | 22.2 |
 | `fender_front_right` | 1 | flat | 22.2 |
 | `fender_rear_left` | 1 | flat | 23.0 |

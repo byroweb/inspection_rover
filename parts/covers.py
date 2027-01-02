@@ -176,7 +176,10 @@ def make_hull_rear():
     pads = [_pad(x, s * y, HIGH) for x, y in PADS_R for s in (1, -1)]        # screw wells, right up to the roof
     b += [p & _high(0) for p, _ in pads]
     b -= [c for _, c in pads]
-    b -= box(-67.7, -32.3, -200, P.SWITCH_FACE_Y + 3.3, -0.4, 30.0)          # kill switch opening: below the roof, so its edge stays T thick
+    # Kill switch opening. Its top edge is cut square to the curved shoulder, so the wall is T thick right to the edge.
+    cy, cz, k = HALF_W - SHOULDER, HIGH - SHOULDER, tan(radians(42))
+    yi = cy + (SHOULDER - T) * cos(radians(42))
+    b -= prism_x([(P.SWITCH_FACE_Y + 3.3, -0.4), (-200, -0.4), (-200, cz + (200 - cy) * k), (-yi, cz + (yi - cy) * k), (P.SWITCH_FACE_Y + 3.3, cz + (yi - cy) * k)], -67.7, -32.3)
     ax, ay = P.VTX_AT[0], P.VTX_AT[1] + 23
     b -= cyl(ax, ay, 0, 60, P.ANTENNA_D + 3)
     b -= box(-56, -44, P.MAST_Y - 2.3, P.MAST_Y + 3.8, 20, 60)               # receiver antenna

@@ -169,6 +169,10 @@ for side, s in (("left", 1), ("right", -1)):
                                             f"Lifting clip front {side}", f"Lifting clip rear {side}")]
     bad = hits(unit, [i for i in rest if i not in unit], (0, s, 0), (2, 6, 12, 20, 35, 60, 90))
     report(not bad, f"{side} side unit slides straight out, camera head in place" + (": " + "; ".join(bad) if bad else ""))
+for name, names, way in (("nose", ("Nose panel", "ToF sensor"), 1), ("tail", ("Tail panel", "Rear camera", "Charging plug"), -1)):
+    unit = [i for i in items if i.name in names]
+    bad = hits(unit, [i for i in items if i not in unit], (way, 0, 0), (0.5, 1, 2, 4, 7, 10, 14, 20, 30))
+    report(len(unit) == len(names) and not bad, f"{name} panel goes straight on and off, covers in place" + (": " + "; ".join(bad) if bad else ""))
 
 tip = max(-i.shape.bounding_box().min.Y for i in items if i.name == "Kill switch")
 report(tip <= P.CHASSIS_W / 2, f"kill switch lever reaches {tip:.0f} mm out; the track edge is at {P.CHASSIS_W / 2:.0f}")

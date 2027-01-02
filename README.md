@@ -54,11 +54,11 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `gear_housing` | 1 | roof on the bed | 28.7 |
 | `camera_pod` | 1 | face on the bed; supports inside the hood | 24.9 |
 | `servo_cap` | 1 | outer end on the bed | 18.8 |
-| `tail_panel` | 1 | face on the bed; supports under the curved edges | 18.0 |
-| `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
+| `tail_panel` | 1 | face on the bed; supports under the curved edges | 16.7 |
+| `nose_panel` | 1 | face on the bed; supports under the curved edges | 14.8 |
 | `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
 | `tail_bracket` | 1 | base on the bed; supports under the posts | 28.0 |
-| `nose_bracket` | 1 | base on the bed; supports under the posts | 10.7 |
+| `nose_bracket` | 1 | base on the bed; supports under the posts | 14.9 |
 | `switch_panel` | 1 | foot on the bed | 16.4 |
 | `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.8 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
@@ -132,7 +132,7 @@ All cover screws are M3 and take the same 2.5 mm hex key if you buy cap heads.
 | VTX, fan, receiver, kill switch, fuse | lid, straight up; unplug the fan | 4 |
 | The sides of the Pi and STM32 board, their plugs | lid, then the side unit, straight out | 4 + 2 a side |
 | Rear camera | tail panel | 4 |
-| ToF sensor | nose panel | 2 |
+| ToF sensor | nose panel | 4 |
 | A whole board | all covers, the pan base, then four deck screws; lift the deck | 8 + 4 + 4 |
 
 The camera head stays on for everything but the last row: one deck screw sits under the pan base. Leave slack in
@@ -155,8 +155,11 @@ charging opening; the front one holds the ToF sensor. Nothing is drilled.
 
 1. Bolt each bracket to the floor from below, through holes already there. The front ones and the
    rear pair nearest the tail are over 4 mm: use washers.
-2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its screws: two at the
-   front, four at the rear.
+2. Plug in the sensor or camera, push the panel straight on from outside until it rests on both steel lips, and
+   put in its four screws.
+
+The brackets go in through the open ends, or from above while the lower chassis plate is off. Fit them first:
+the panels then go on and off at any time.
 
 - The rear camera points 10° down.
 - Rear ribbon: up through the wide slot behind the STM32 board, then between the plates to the Pi, about 225 mm.
@@ -207,11 +210,11 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 63 | grid 24, fenders 12, lifting clips 4, end brackets 12, pan shaft 4, yoke 4, tilt bracket 3 |
+| M3 heat-set insert, 5.5 mm | 65 | grid 24, fenders 12, lifting clips 4, end brackets 14, pan shaft 4, yoke 4, tilt bracket 3 |
 | M3 × 8 | 29 | end brackets to the floor 6, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8, lifting clips 4 (button heads) |
 | M3 × 8 grub screw | 2 | front and rear flashlight |
 | M3 × 30 | 4 | gear housing and pan base, right down to the plate |
-| M3 × 10 | 24 | fender joints 4, end panels 6, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 × 10 | 26 | fender joints 4, end panels 8, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
 | M3 × 16 + nut | 5 | VTX fan 4, pan collar |

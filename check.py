@@ -202,8 +202,8 @@ drive = {"pan_base": [(x, y, 4.2) for x, y in pt.COLUMNS],
          "switch_panel": [(x, y, 4.2) for x, y in P.SWITCH_SCREWS],
          "vtx_tray": [(x, y, 4.2) for x, y in P.VTX_SCREWS],
          "receiver_mast": [(x, -20, 4.2) for x in (-60, -40)],
-         "hull_rear": [(-80, y, 2.7) for y in (-60, 60)],
-         "tether_eyelet": [(0, s * 10, 5.2) for s in (1, -1)]}
+         "hull_rear": [(-80, y, 2.7) for y in (-60, 60)]}
+report(True, f"tow eye is {P.END_Z + sum(mounts.EYE_Z) / 2 - floor:.0f} mm above the floor")
 for name, spots in drive.items():
     blocked = [xy for *xy, z in spots if (r := parts[name] & mocks.cyl(*xy, z, z + 120, 6.0)) and sum(s.volume for s in r.solids()) > 0.01]
     report(not blocked, f"{name}: driver reaches all {len(spots)} grid screws" + (f", not {blocked}" if blocked else ""))

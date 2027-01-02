@@ -43,7 +43,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 
 | Part | Print | On the bed | cm³ each |
 | --- | --- | --- | --- |
-| `interface_plate` | 1 | underside on the bed | 129.0 |
+| `interface_plate` | 1 | underside on the bed | 129.2 |
 | `ribbon_liner` | 1 | flange on the bed | 0.9 |
 | `pan_base` | 1 | deck on the bed (upside down) | 34.8 |
 | `pan_shaft` | 1 | gear on the bed, tube up; 0.12-0.16 mm layers | 17.3 |
@@ -57,14 +57,14 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `tail_panel` | 1 | face on the bed; supports under the curved edges | 18.2 |
 | `nose_panel` | 1 | face on the bed; supports under the curved edges | 17.4 |
 | `charge_plug` | 1 | flange on the bed; TPU, no supports | 1.5 |
-| `tail_bracket` | 1 | base on the bed; supports under the posts | 17.4 |
+| `tail_bracket` | 1 | base on the bed; supports under the posts | 28.0 |
 | `nose_bracket` | 1 | base on the bed; supports under the posts | 10.7 |
-| `switch_panel` | 1 | foot on the bed | 13.3 |
+| `switch_panel` | 1 | foot on the bed | 16.4 |
 | `vtx_tray` | 1 | flat; small support under the antenna shelf | 10.8 |
 | `receiver_mast` | 1 | foot on the bed | 3.5 |
 | `hull_front_left` | 1 | roof on the bed; supports under the sloped edges | 37.7 |
 | `hull_front_right` | 1 | roof on the bed; supports under the sloped edges | 43.0 |
-| `hull_rear` | 1 | roof on the bed; supports under the low tail deck | 127.0 |
+| `hull_rear` | 1 | roof on the bed; supports under the sloping tail | 136.6 |
 | `fender_front_left` | 1 | flat | 22.2 |
 | `fender_front_right` | 1 | flat | 22.2 |
 | `fender_rear_left` | 1 | flat | 23.0 |
@@ -72,7 +72,7 @@ python tools/import_chassis.py "Chassis Model Drawing.stp" && make all
 | `lifting_clip_a` | 2 | on its side, as placed; front left and rear right | 2.3 |
 | `lifting_clip_b` | 2 | on its side, as placed; front right and rear left | 2.3 |
 | `ribbon_clamp` | 6 | flat; two per clamping point | 0.9 |
-| `tether_eyelet` | 2 | foot on the bed, 100 % infill | 4.1 |
+| `tow_eye` | 1 | ring on the bed, 100 % infill | 9.2 |
 
 PETG, 0.4 mm nozzle, 0.2 mm layers, 6 perimeters, 30 % infill unless noted.
 
@@ -132,7 +132,7 @@ All cover screws are M3 and take the same 2.5 mm hex key if you buy cap heads.
 | --- | --- | --- |
 | VTX, fan, receiver, kill switch, fuse | lid, straight up; unplug the fan | 4 |
 | The sides of the Pi and STM32 board, their plugs | lid, then the side unit, straight out | 4 + 2 a side |
-| Rear camera | tail panel | 2 |
+| Rear camera | tow eye and tail panel | 4 |
 | ToF sensor | nose panel | 2 |
 | A whole board | all covers, the pan base, then four deck screws; lift the deck | 8 + 4 + 4 |
 
@@ -142,7 +142,7 @@ the ribbons and servo leads, and put a plug in every lead that crosses from deck
 - **Camera head clearance.** The raised front wall curves round the sweep of the camera head. The gap to the
   flashlight's back end is at least 6.5 mm at every pan and tilt angle. A longer flashlight changes that.
 - **VTX cooling.** A 12 V, 40 x 40 x 10 mm fan pulls air in through the roof and blows it on the VTX, 9 mm below.
-  The air leaves through the slots behind the camera head, round the tether eyes and low in the sides. Share the VTX's
+  The air leaves through the slots behind the camera head, at the tail and low in the sides. Share the VTX's
   battery feed so the two always run together. Start the VTX at 25 mW, and check its temperature with the covers
   on before using more power.
 
@@ -154,10 +154,15 @@ now in a closed space, so run the 60 minute heat test before relying on it.
 Two panels close the open ends of the chassis. The rear one holds the camera and a plugged
 charging opening; the front one holds the ToF sensor. Nothing is drilled.
 
-1. Bolt each bracket to the floor from below, through holes already there. The front ones are 4.3 mm: use washers.
-2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its two screws.
+1. Bolt each bracket to the floor from below, through holes already there. The front ones and the
+   rear pair nearest the tail are over 4 mm: use washers.
+2. Hook the panel behind the upper steel lip, swing it down over the lower one, and put in its screws: two at the
+   front, four at the rear. The rear four go through the tow eye first.
 
 - The rear camera points 10° down.
+- **Tow eye.** One ring under the rear camera, 38 mm above the floor, so a pull hardly tips the robot. Its four
+  screws clamp eye and panel to the bracket, and four more hold the bracket to the chassis floor. Print eye and
+  bracket in PETG at 100 % infill. Test it with a slow pull on a luggage scale before trusting it under a house.
 - Rear ribbon: up through the wide slot behind the STM32 board, then between the plates to the Pi, about 225 mm.
   ToF wires: up through the 9 mm hole in the deck, under the Pi.
 - **Charging.** Hiwonder's guides for its other robots charge this size of pack through its own 5.5 x 2.5 mm plug:
@@ -170,9 +175,10 @@ Both lights sit with the on/off button facing up. Nothing has to come off to swi
 
 - **Front:** push a 3 mm rod straight down the funnel-shaped hole in the camera pod's roof. Keep the head level
   while you press. Dull the end of the rod so it does not cut the button.
-- **Rear:** it lies inside the sloping spine of the rear hull, 15° down, with a window over the button for a
-  finger. Slide it in from behind, button up, and nip it with a grub screw through the hole in the spine's right
-  flank. To take it out, loosen the screw and push it back with a finger in the window. It lifts off with the lid.
+- **Rear:** it lies inside the sloping roof of the rear hull, 15° down, with a window over the button for a
+  finger. Slide it in from behind, button up, and nip it with a grub screw through the small slanted hole in the
+  roof, right of the light. To take it out, loosen the screw and push it back with a finger in the window. It
+  lifts off with the lid.
 
 Measure from the front end of the light to the middle of its button and set `LIGHT_BUTTON`; 25.4 mm is a guess
 from "about an inch". Set `LIGHT_BUTTON_W` to the button's width.
@@ -205,14 +211,14 @@ Centre both servos electrically before fitting the horns.
 
 | Item | Count | Where |
 | --- | --- | --- |
-| M3 heat-set insert, 5.5 mm | 59 | grid 24, fenders 12, lifting clips 4, end brackets 8 (only the ones used), pan shaft 4, yoke 4, tilt bracket 3 |
-| M3 × 8 | 27 | end brackets to the floor 4, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8, lifting clips 4 (button heads) |
+| M3 heat-set insert, 5.5 mm | 63 | grid 24, fenders 12, lifting clips 4, end brackets 12, pan shaft 4, yoke 4, tilt bracket 3 |
+| M3 × 8 | 29 | end brackets to the floor 6, tilt idler 1, camera pod 2, back shell 2, covers to the grid 6, covers to the fenders 8, lifting clips 4 (button heads) |
 | M3 × 8 grub screw | 2 | front and rear flashlight |
 | M3 × 30 | 4 | gear housing and pan base, right down to the plate |
-| M3 × 10 | 22 | fender joints 4, end panels 4, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
+| M3 × 10 | 20 | fender joints 4, nose panel 2, yoke 4, switch panel 4, VTX tray 4, receiver mast 2 |
 | M3 × 8 thread-forming | 4 | VTX |
 | M3 × 12 | 6 | ribbon clamps, two per clamping point |
-| M3 × 14 + nut | 4 | tether eyelets, right through the plate |
+| M3 × 14 | 4 | tow eye, through the tail panel into the bracket |
 | M3 × 16 + nut | 5 | VTX fan 4, pan collar |
 | M3 × 10 + washer + nut | 4 | interface plate to chassis top plate |
 | M2.5 × 5 standoff, screw, washer, nut | 8 | Raspberry Pi 5 and STM32 board |
@@ -275,4 +281,4 @@ screw positions on the real top plate before printing the interface plate.
 - **Grommets stay off.** The STM32 board's IMU sits on the chassis, so the rear camera has to be rigid to it.
 - **STM32 board.** The size is Hiwonder's RRC Lite. Check yours, and that its plugs fit the space.
 - **Bed.** The interface plate needs 212 × 150 mm.
-- Nothing has been printed or load-tested. The tether eyelets have no rated load.
+- Nothing has been printed or load-tested. The tow eye has no rated load.

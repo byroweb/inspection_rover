@@ -11,12 +11,13 @@ def make_switch_panel():
     """Kill switch facing out to the robot's right (-Y), in a recess of the hull side.
     Plate frame, bolted at SWITCH_SCREWS."""
     x0, x1, face, t = -67.0, -33.0, P.SWITCH_FACE_Y, 3.0
-    top, out = 35.0, -83.0
+    top, out = 35.0, -91.8
     b = rbox(x0, x1, out, -33, 0, 4, 2)
     b += box(x0, x1, face, face + t, 0, top)
-    shape = [(face + 1, 0), (out, 0), (out, 18), (-74, top), (face + 1, top)]
+    over = [(-84.2, 30.1), (-80, 32.6), (-76, 34.3), (-73, top), (face + 1, top)]     # just inside the hull
+    shape = [(face + 1, 0), (out, 0), (out, 15.5), (-90.6, 21), (-88, 26)] + over
     b += prism_x(shape, x0, x0 + 2.4) + prism_x(shape, x1 - 2.4, x1)                      # side walls of the recess
-    b += box(x0, x1, -74, face + 1, top - 2.4, top)                                       # and its roof
+    b += prism_x(over + [(face + 1, top - 2.4), (-72.4, top - 2.4), (-75, 32.1), (-78.8, 30.5), (-82.6, 28.2)], x0, x1)                                       # and its roof
     for x in (x0, x1 - 2.4):
         b += prism_x([(face + t - 1, 0), (-33, 0), (-33, 5), (face + t - 1, top - 8)], x, x + 2.4)
     b -= cyl_y(-50, face - 1, face + t + 1, P.SWITCH_Z, P.SWITCH_HOLE)

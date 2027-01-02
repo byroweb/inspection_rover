@@ -6,10 +6,6 @@ import chassis
 LINER_T = 1.4
 
 
-def tether_bosses():
-    return [(x, y + s * P.PITCH / 2) for x, y in P.TETHER_AT for s in (1, -1)]
-
-
 def gap_to(x, y, r):
     """Distance from a point to a rectangle."""
     x0, x1, y0, y1 = r
@@ -30,7 +26,7 @@ def bosses():
 
 def make():
     h, t = P.PLATE_H, P.PLATE_T
-    pts, tether = bosses(), tether_bosses()
+    pts = bosses()
     b = rbox(-P.PLATE_L / 2, P.PLATE_L / 2, -P.PLATE_W / 2, P.PLATE_W / 2, -h, t - h, 6)
     # Ribs along every row and column of bosses, half way up, for stiffness.
     b += [cyl(x, y, -h, 0, P.M3_BOSS) for x, y in pts]
@@ -40,10 +36,7 @@ def make():
             b += box(x, x + P.PITCH, y - 1.2, y + 1.2, -h, -1.5)
         if (x, y + P.PITCH) in s and abs(y) >= 30:
             b += box(x - 1.2, x + 1.2, y, y + P.PITCH, -h, -1.5)
-    b -= [cyl(x, y, -P.M3_INSERT_HOLE, 1, P.M3_INSERT_D) for x, y in pts if (x, y) not in tether]
-    for x, y in tether:   # nut below, bolt right through
-        b -= cyl(x, y, -h - 1, 1, P.M3)
-        b -= hexagon(x, y, -h - 1, -h + P.M3_NUT_H, P.M3_NUT_AF)
+    b -= [cyl(x, y, -P.M3_INSERT_HOLE, 1, P.M3_INSERT_D) for x, y in pts]
     b -= [rbox(*p, -h - 1, 1, 3) for p in P.PASS]
     x0, x1, y0, y1 = P.PASS[0]
     b -= rbox(x0 - 2, x1 + 2, y0 - 2, y1 + 2, -h - 1, LINER_T + 0.2 - h, 3)   # seat for the ribbon liner

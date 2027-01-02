@@ -52,7 +52,6 @@ PASS = [(-12, -2, -20, 20),        # camera ribbons, up from the Pi, through the
         (29, 72, -10, 10),         # room for the ribbon to turn up into the pan shaft
         (41, 68, 33.5, 50.5)]      # bottom of the pan servo
 VENTS = (-50, 50, 30)              # air for the boards, and ways up for cables: x range and y half range of the openings between bosses
-TETHER_AT = [(-100, 50), (-100, -50)]  # eyelet centres; their bosses take through bolts and nuts
 
 # ---------------------------------------------------------------- 2 boards on the chassis lower plate
 # Both use M3 holes already in that plate, 49 x 58 mm apart, on M2.5 standoffs.
@@ -117,6 +116,7 @@ END_Z = -65.4         # middle of the opening between them
 FLOOR_IN = -93.6      # inside of the chassis floor
 NOSE_HOLES_X, NOSE_HOLES_Y = 91.2, 23.9   # 4.3 mm holes in the floor behind the nose (washers)
 TAIL_HOLES_X, TAIL_HOLES_Y = -92.7, 21.5  # 3.2 mm holes in the floor behind the tail
+TAIL_HOLES_2 = (-108.5, 31.3)             # and 4.2 mm ones nearer the tail (washers)
 REAR_PITCH = 10.0     # rear camera, degrees down
 M3_PILOT = 2.7        # M3 grub screw straight into PETG
 
@@ -138,7 +138,7 @@ LIGHT_REAR = 2.0      # rear light: how far it sticks out of its fairing
 LIGHT_BUTTON = 25.4   # MEASURE middle of the on/off button behind the light's front end
 LIGHT_BUTTON_W = 11.0  # MEASURE button width; a groove this wide lets it slide in
 ROD = 3.4             # guide hole for a 3 mm rod, which presses the front light's button
-AFT_LIGHT_AT = (-149.0, 0.0, 5.6)  # middle of the rear light's front end, on the aft deck
+AFT_LIGHT_AT = (-144.0, 0.0, 6.94)  # middle of the rear light's front end, on the aft deck
 AFT_LIGHT_PITCH = 15.0  # degrees down
 
 # ---------------------------------------------------------------- power and radio, on the rear half of the plate

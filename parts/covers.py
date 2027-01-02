@@ -13,15 +13,13 @@ FENDER_Z = (FLOOR + 2.0, FLOOR + 2.0 + T)  # 2 mm of foam strip between fender a
 NOSE, TAIL = 122.8, -152.8
 HALF_W = 95.0
 LOW, HIGH = 5.6, 38.0                      # roof over the front deck, roof over the switch and VTX
-REAR_WALL = -73.4                          # back of the high part, ahead of the rear camera mount
 BOTTOM = FENDER_Z[1] + 0.2
 EDGE = 17.0                                # radius of the roof edge of the low hull
 HEAD_R = 70.5                              # raised front wall bends round the pan axis: radius at its foot
 CHEEK = 8.0                                # how far forward the foot of its two shoulders reaches
 LEAN = 0.42                                # and how much it leans back: mm per mm of height
-SPINE = 27.0                               # half width of the foot of the spine
-EYE_Y = 57.0                               # the hollows round the tether eyes straighten out here
-BLEND = 24.0
+SHOULDER, RUMP = 24.0, 16.0                # radius of the roof edge along the sides and across the tail
+BLEND = 60.0
 ROUND = 8.0                                # its rounded top edge
 PADS_F = [(20, 60), (100, 60)]              # grid screws, and their mirror images
 PADS_R = [(-80, 60)]
@@ -50,18 +48,6 @@ def _plan(grow):
                       Line(flip(a)[0], flip(b)[0]), Bezier(*flip(b)), Line(flip(b)[3], b[3]), Bezier(*reversed(b))])
 
 
-def _across(grow):
-    """Cross-section: upright at the track, then one smooth cast-hull curve up to the roof."""
-    w, top = HALF_W + grow, HIGH + grow
-    a, b = (w, -12), (w - 33, top)
-    k = (0.62, 0.62)                               # roundness: 0.55 is an ellipse, 1 a corner
-    c = [(a[0], a[1]), (a[0], a[1] + k[0] * (b[1] - a[1])), (b[0] + k[1] * (a[0] - b[0]), b[1]), b]
-    right = Bezier(*[(0, y, z) for y, z in c])
-    left = Bezier(*[(0, -y, z) for y, z in reversed(c)])
-    rest = Polyline((0, -a[0], a[1]), (0, -a[0], -60), (0, a[0], -60), (0, a[0], a[1]))
-    return make_face([right, Line((0, *b), (0, -b[0], b[1])), left, *rest.edges()])
-
-
 def _low(grow):
     """The low hull, its roof edge rounded over all the way round."""
     b = Pos(0, 0, -60) * extrude(_plan(grow), 60 + LOW + grow)
@@ -74,46 +60,48 @@ def _slope(x):
     return P.AFT_LIGHT_AT[2] + (x - P.AFT_LIGHT_AT[0]) * a + (LIGHT_R + 1.2 + T) * sqrt(1 + a * a)
 
 
-def _bay(grow, side):
-    """Cutter for the hollow round a tether eye: an arc from the back wall to the spine, whose flank leans."""
-    def plan(z):
-        y = SPINE + grow * (1 + LEAN ** 2) ** 0.5 - LEAN * (z - LOW)       # flank of the spine at this height
-        x, r = REAR_WALL - grow, EYE_Y - y
-        m = r * (1 - sqrt(0.5))
-        edges = [Line((-300, y, z), (x - r, y, z)), ThreePointArc((x - r, y, z), (x - m, y + m, z), (x, EYE_Y, z)),
-                 Line((x, EYE_Y, z), (x, 200, z)), Line((x, 200, z), (-300, 200, z)), Line((-300, 200, z), (-300, y, z))]
-        return make_face(edges)
-
-    b = loft([plan(-20), plan(HIGH + 6)], ruled=True)
-    return b if side > 0 else mirror(b, Plane.XZ)
+def _roll(body, edge, radius):
+    """Round the smooth chain of edges that `edge` belongs to, with a radius that changes along it:
+    radius(x) gives it at each edge's ends."""
+    from nanocct.BRepFilletAPI import BRepFilletAPI_MakeFillet
+    from nanocct.BRepAdaptor import BRepAdaptor_Curve
+    f = BRepFilletAPI_MakeFillet(body.wrapped)
+    f.Add(edge.wrapped)
+    ends = []
+    for i in range(1, f.NbEdges(1) + 1):
+        c = BRepAdaptor_Curve(f.Edge(1, i))
+        ends.append([Vector(c.Value(p)) for p in (c.FirstParameter(), c.LastParameter())])
+    for i, (a, b) in enumerate(ends):             # the radii go along the chain, which may run against an edge
+        near = ends[i + 1] if i + 1 < len(ends) else ends[i - 1]
+        ahead = min((b - q).length for q in near) < min((a - q).length for q in near)
+        if ahead != (i + 1 < len(ends)):
+            a, b = b, a
+        f.SetRadius(radius(a.X), radius(b.X), 1, i + 1)
+    return Part() + body._make_3d_result(f.Shape())
 
 
 def _high(grow):
     """The raised part, one form from the camera head to the tail. Its front leans back and bends round the
-    sweep of the head; behind, it bends the same way round the tether eyes and leaves a spine that runs down
-    to the tail with the flashlight inside."""
+    sweep of the head; the roof slopes down to the tail at full width, parallel to the rear flashlight
+    inside it, and rolls over into the sides and the tail."""
     top, g = HIGH + grow, grow * (1 + LEAN ** 2) ** 0.5
     face = lambda z: CHEEK + g - LEAN * (z - LOW)
     a = radians(P.AFT_LIGHT_PITCH)
     tail, up = TAIL - grow, grow / cos(a)
     x_top = P.AFT_LIGHT_AT[0] + (top - up - _slope(P.AFT_LIGHT_AT[0])) / tan(a)
-    side = [(tail, -60), (tail, _slope(tail) + up), (x_top, top), (face(top), top), (face(-60), -60)]
-    b = Pos(tail - 1, 0, 0) * extrude(_across(grow), 300, dir=(1, 0, 0))
+    side = [(tail - 9, -60), (tail - 9, _slope(tail - 9) + up), (x_top, top), (40, top), (40, -60)]
     form = extrude(make_face(Polyline(*[(x, 0, z) for x, z in side], close=True)), 200, dir=(0, 1, 0), both=True)
     crease = [e for e in form.edges().filter_by(Axis.Y) if abs(e.center().X - x_top) < 0.01 and abs(e.center().Z - top) < 0.01]
-    b &= fillet(crease, BLEND + grow)                                        # the slope flows into the flat roof
+    b = Pos(0, 0, -60) * extrude(_plan(grow), 160) & fillet(crease, BLEND + grow)      # the slope flows into the flat roof
+    edge = max((e for e in b.edges().filter_by(Axis.X) if abs(e.center().Z - top) < 0.01), key=lambda e: e.length)
+    b = _roll(b, edge, lambda x: (SHOULDER if x > -101 else RUMP) + grow)
+    b &= extrude(make_face(Polyline((-300, 0, -19), (-300, 0, 100), (face(100), 0, 100), (face(-19), 0, -19), close=True)), 200, dir=(0, 1, 0), both=True)
     r = lambda z: HEAD_R - g + LEAN * (z - LOW)
     b -= Pos(*P.PAN_AT, -40) * Cone(r(-40), r(60), 100, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    b -= [_bay(grow, s) for s in (1, -1)]
-    b &= box(-300, 300, -200, 200, -19, 100)
     horns = [e for e in b.edges() if e.geom_type not in (GeomType.LINE, GeomType.CIRCLE) and e.bounding_box().size.Z > 52 and e.center().X > 0]
     b = fillet(horns, 1.5 * ROUND + grow)
-    b = fillet([e for e in b.edges() if abs(e.center().X - tail) < 0.01 and e.bounding_box().size.Z > 15], ROUND + grow)
     roof = b.faces().filter_by(Axis.Z).sort_by(Axis.Z)[-1]
-    b = fillet([e for e in roof.edges() if e.center().X > SEAM - 30 and not (e.geom_type == GeomType.LINE and abs(e.tangent_at(0.5).X) > 0.9)], ROUND + grow)
-    tops = [f for f in b.faces() if f.normal_at().Z > 0.9 and f.center().Z > 10 and (f.geom_type == GeomType.PLANE or abs(f.center().X - x_top) < 6)]
-    edges = [e for f in tops for e in f.edges() if e.center().X < REAR_WALL + 6 and not (abs(e.center().Y) < 0.01 and e.center().X > tail + 1)]
-    return fillet(edges, ROUND - 3 + grow)
+    return fillet([e for e in roof.edges() if e.center().X > SEAM - 30 and not (e.geom_type == GeomType.LINE and abs(e.tangent_at(0.5).X) > 0.9)], ROUND + grow)
 
 
 def _pad(x, y, top):
@@ -163,11 +151,12 @@ def _light_socket():
         b = cyl_x(x0, x1, 0, 0, 2 * r) + box(x0, x1, -r, r, 0, top)
         return fillet([e for e in b.edges().filter_by(Axis.X) if e.center().Z > top - 0.01], corner) if corner else b
 
-    solid = f * (trough(back - T, 20, r + T, 40, 0) + box(-47, -37, 0, 40, -1, 40))
+    solid = f * (trough(back - T, 20, r + T, 40, 0) + box(-47, -37, 6, 22, 4, 40))
     xb = -P.LIGHT_BUTTON
-    # The grub screw bears above the middle of the light, so it also presses it down onto the floor.
+    # The grub screw comes in through the roof at 45 degrees and presses the light into its round floor.
+    # At the tail the trough is open on top, where the roof would run out to a sharp edge.
     cuts = [f * trough(back, 30, r, top, 6), f * Pos(xb, 0, 0) * extrude(SlotOverall(22, 15.5), 40),
-            f * cyl_y(-42, 0, 40, 4, P.M3_PILOT), f * cyl_y(-42, LIGHT_R + 5.5, 40, 4, P.M3 + 0.4)]
+            f * Rot(-45, 0, 0) * cyl(-42, 0, 0, 40, P.M3_PILOT), f * trough(-0.5, 30, r, 40, 0)]
     return solid & _high(0) & box(-200, 0, -50, 50, -7.4, 50), cuts
 
 
@@ -184,20 +173,18 @@ def make_hull_rear():
     b &= box(-200, 50, -200, 200, BOTTOM, 100)
     solid, cuts = _light_socket()
     b = b + solid - cuts
-    pads = [_pad(x, s * y, LOW - 1) for x, y in PADS_R for s in (1, -1)]
-    b += [p for p, _ in pads]
+    pads = [_pad(x, s * y, HIGH) for x, y in PADS_R for s in (1, -1)]        # screw wells, right up to the roof
+    b += [p & _high(0) for p, _ in pads]
     b -= [c for _, c in pads]
-    b -= [rbox(-107, -85.4, *sorted((s * 33.8, s * 66.2)), -2, 20, 3) for s in (1, -1)]   # tether eyes
-    b -= box(-67.7, -32.3, -200, P.SWITCH_FACE_Y + 3.3, -0.4, 35.8)          # kill switch recess
+    b -= box(-67.7, -32.3, -200, P.SWITCH_FACE_Y + 3.3, -0.4, 30.0)          # kill switch opening: below the roof, so its edge stays T thick
     ax, ay = P.VTX_AT[0], P.VTX_AT[1] + 23
     b -= cyl(ax, ay, 0, 60, P.ANTENNA_D + 3)
     b -= box(-56, -44, P.MAST_Y - 2.3, P.MAST_Y + 3.8, 20, 60)               # receiver antenna
-    # Fan grille over the VTX. The air leaves through the scoops and the side vents.
+    # Fan grille over the VTX. The air leaves through the front scoop, the tail and the side vents.
     fx, fy = P.FAN_AT
     b -= [box(fx + k - 1.6, fx + k + 1.6, fy - 30, fy + 30, 30, 60) & cyl(fx, fy, 20, 70, P.FAN_L - 2.5) for k in range(-15, 16, 5)]
     b -= [cyl(fx + i * P.FAN_HOLES / 2, fy + j * P.FAN_HOLES / 2, 30, 60, P.M3) for i in (1, -1) for j in (1, -1)]
-    eye = EYE_Y - SPINE                                                      # and the same slots round the tether eyes
-    b -= [Pos(REAR_WALL - eye, s * EYE_Y, 0) * Rot(0, 0, s * -a) * box(eye - 5, eye + 12, -1.1, 1.1, 12, 27) for a in range(4, 68, 9) for s in (1, -1)]
+    b -= [box(TAIL - 1, TAIL + 4, s * y - 1.1, s * y + 1.1, -6, 5) for y in range(18, 44, 5) for s in (1, -1)]      # air out at the tail
     b -= [Pos(*P.PAN_AT, 0) * Rot(0, 0, 180 + s * a) * box(HEAD_R - 4, HEAD_R + 22, -1.1, 1.1, 12, 27) for a in range(12, 45, 4) for s in (1, -1)]
     b -= _vents(-112 + 20, -72, -24, -12) + _side_screws(SIDE_X[2:3])
     return b

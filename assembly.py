@@ -42,7 +42,7 @@ PRINTED = {
     "receiver_mast": (pr.make_receiver_mast, Rot(), 1, "foot on the bed"),
     "hull_front_left": (lambda: covers.make_hull_front(1), Rot(180, 0, 0), 1, "roof on the bed; supports under the sloped edges"),
     "hull_front_right": (lambda: covers.make_hull_front(-1), Rot(180, 0, 0), 1, "roof on the bed; supports under the sloped edges"),
-    "hull_rear": (covers.make_hull_rear, Rot(180, 0, 0), 1, "roof on the bed; supports under the low tail deck"),
+    "hull_rear": (covers.make_hull_rear, Rot(180, 0, 0), 1, "roof on the bed; supports under the sloping tail"),
     "fender_front_left": (lambda: covers.make_fender(True, 1), Rot(), 1, "flat"),
     "fender_front_right": (lambda: covers.make_fender(True, -1), Rot(), 1, "flat"),
     "fender_rear_left": (lambda: covers.make_fender(False, 1), Rot(), 1, "flat"),
@@ -50,7 +50,7 @@ PRINTED = {
     "lifting_clip_a": (lambda: covers.make_clip(1), Rot(0, -90, 0), 2, "on its side, as placed; front left and rear right"),
     "lifting_clip_b": (lambda: covers.make_clip(-1), Rot(0, -90, 0), 2, "on its side, as placed; front right and rear left"),
     "ribbon_clamp": (pt.make_ribbon_clamp, Rot(), 6, "flat; two per clamping point"),
-    "tether_eyelet": (mounts.make_eyelet, Rot(), 2, "foot on the bed, 100 % infill"),
+    "tow_eye": (mounts.make_tow_eye, Rot(), 1, "ring on the bed, 100 % infill"),
 }
 
 PAN = Pos(*P.PAN_AT, 0)
@@ -113,9 +113,7 @@ def items(parts=None):
             part = "lifting_clip_a" if which > 0 else "lifting_clip_b"
             add(f"Lifting clip {end} {name}", move * s[part], part=part, color=trim, explode=(20 if end == "front" else -40, 70 * side, 12))
     add("Nose panel", mounts.nose_frame() * s["nose_panel"], part="nose_panel", color=olive, explode=(70, 0, -12))
-    for i, (x, y) in enumerate(P.TETHER_AT):
-        add(f"Tether eyelet {i + 1}", Pos(x, y, 0) * s["tether_eyelet"], part="tether_eyelet", color=trim,
-            explode=(-30, 20 if y > 0 else -20, 45))
+    add("Tow eye", mounts.tail_frame() * s["tow_eye"], part="tow_eye", color=trim, explode=(-110, 0, -12))
 
     add("Front flashlight", TILT * Pos(P.LIGHT_FRONT - P.LIGHT_L / 2, pt.LIGHT_Y, 0) * mocks.light(), "tilt", black, (70, 0, 165))
     add("Rear flashlight", mounts.rear_light_frame() * Pos(-P.LIGHT_L / 2, 0, 0) * mocks.light(),
